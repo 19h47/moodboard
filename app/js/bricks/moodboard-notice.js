@@ -5,8 +5,8 @@ import { Brick } from 'moodboard-app/brick';
 const NOTICE_MS = 6000;
 
 /**
- * What the app says last, such as blocks added or an error, in a live region that assistive technologies read; it
- * hides after a moment, once blocks are no longer being added. Beside blocks deleted, Undo brings them back, as
+ * What the app says last, such as blocks added or an error, in a live region that assistive technologies read, always
+ * there, empty but for a notice; it empties after a moment, once blocks are no longer being added. Beside blocks deleted, Undo brings them back, as
  * Control or Command and Z do, while they wait to be deleted: as long as the focus is in the notice, they wait.
  */
 class MoodboardNoticeElement extends Brick {
@@ -73,7 +73,6 @@ class MoodboardNoticeElement extends Brick {
 					}
 
 					$undo.hidden = ! undo.length;
-					this.hidden = ! notice;
 
 					// The blocks being added say they are until they are, the blocks deleted while they may come back.
 					if ( notice && ! adding && ! undo.length ) {

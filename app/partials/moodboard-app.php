@@ -208,7 +208,7 @@ $moodboard_tabs = array(
 			<p class="moodboard-drop__target" data-field="target"></p>
 		</moodboard-drop>
 
-		<moodboard-notice class="moodboard-notice" hidden>
+		<moodboard-notice class="moodboard-notice">
 			<div class="moodboard-notice__bar">
 				<p data-field="notice" role="status"></p>
 				<button class="moodboard-link" type="button" data-action="undo" aria-keyshortcuts="Control+Z Meta+Z" hidden><?php esc_html_e( 'Undo', 'moodboard' ); ?></button>

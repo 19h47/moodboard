@@ -30,4 +30,9 @@
 		color: var(--app-bg);
 		pointer-events: auto;
 	}
+
+	/* Empty, it shows nothing but stays, its live region read as it is written: one shown at once might not be */
+	.moodboard-notice__bar:has(> [role="status"]:empty) {
+		padding: 0;
+	}
 }
