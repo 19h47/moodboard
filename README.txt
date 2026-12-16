@@ -5,7 +5,7 @@ Donate link: https://www.19h47.fr
 Tags: moodboard, media, collections, images, curation
 Requires at least: 7.1
 Tested up to: 7.1
-Stable tag: 0.5.1
+Stable tag: 0.6.0
 Requires PHP: 8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -69,6 +69,26 @@ The application password stays in the shortcut once added, never in its file: re
 Its sub-channels go to its parent, as do the blocks in no other channel. Without a parent, they stay in the index, as every block.
 
 == Changelog ==
+
+= 0.6.0 =
+
+* A channel of links shows the images of their pages on its card, as one of media.
+* The image of a link goes from its card to its page, and back, as the one of a media.
+* A video plays to its end while the blocks play, rather than for five seconds.
+* Fixed: the library of WordPress, its grid, its list and its modal, leaves out the blocks of other curators and the images of their links, which only the REST API left out.
+* Fixed: the image of a link is deleted with it, rather than left in the library, readable by anyone.
+* Fixed: the image of a link is no larger than a file uploaded may be.
+* Fixed: a link keeps the backslashes of its title.
+* Fixed: an image imported from its URL takes who made it from its file, as one uploaded.
+* Fixed: a curator names a channel as one of theirs renamed since.
+* Fixed: the channels of a curator deleted go with their blocks, to the user who takes them or with them.
+* Fixed: the lists load again once the session of the app has expired, rather than failing until the page reloads.
+* Fixed: a block deleted is deleted once the app goes to the background, rather than lost on an iPhone.
+* Fixed: a search typed cancels the one before, and a block added during a search no longer leaves the grid loading.
+* Fixed: a block deleted from its page goes back to the channel it was opened from.
+* Fixed: the notice is said by screen readers, the focus stays in the grid once blocks are selected, arranged or a note deleted, reduced motion stops the transitions, and the bar of the selection no longer hides the last row.
+* Fixed: the form that adds keeps its text when adding fails.
+* Fixed: a search of the library corrects its words for the blocks only, rather than for any media.
 
 = 0.5.1 =
 
