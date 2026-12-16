@@ -177,12 +177,19 @@ class MoodboardGridElement extends Brick {
 					const error = state.channels.error || list?.error;
 					const isLoading = ! list?.loaded && ! error;
 
-					showBusy( $items, isLoading );
-					$status.textContent =
+					const status =
 						error ||
 						( isLoading ? __( 'Loading…', 'moodboard' ) : '' ) ||
 						( ! items.size ? this.#empty( state ) : '' );
-					$status.hidden = ! $status.textContent;
+
+					showBusy( $items, isLoading );
+
+					// Written again, the same text would be read again, as each change of the grid writes it.
+					if ( $status.textContent !== status ) {
+						$status.textContent = status;
+					}
+
+					$status.hidden = ! status;
 				}
 			),
 		];
@@ -204,12 +211,19 @@ class MoodboardGridElement extends Brick {
 				/** @type {HTMLElement} */
 				const $link = $item.querySelector( '[data-part="link"]' );
 
+				const hadFocus = $select?.matches( ':focus-within' );
+
 				$link.inert = selecting || arranging;
 
 				if ( $select ) {
 					$select.hidden = ! selecting;
 					$select.querySelector( 'input' ).checked =
 						selection.includes( $item.dataset.id );
+				}
+
+				// The box hidden with the focus gives it to its card, rather than to the page.
+				if ( hadFocus && ! selecting && ! $link.inert ) {
+					$link.focus();
 				}
 			}
 		);
@@ -260,8 +274,17 @@ class MoodboardGridElement extends Brick {
 
 				const isGrabbed = this.#grabbed?.key === $item.dataset.id;
 
+				const hadFocus = $move.matches( ':focus-within' );
+
 				$item.draggable = arranging;
 				$move.hidden = ! arranging;
+
+				// The handle hidden with the focus gives it to its card, rather than to the page.
+				if ( hadFocus && ! arranging ) {
+					/** @type {HTMLElement} */ (
+						$item.querySelector( '[data-part="link"]' )
+					).focus();
+				}
 				$move.setAttribute( 'aria-pressed', isGrabbed.toString() );
 			}
 		);

@@ -2,7 +2,7 @@ import { __ } from 'moodboard-app/app';
 import { shownBlock, store } from 'moodboard-app/store';
 import { Brick } from 'moodboard-app/brick';
 import { clone, fill } from 'moodboard-app/dom';
-import { showBusy } from 'moodboard-app/behaviors';
+import { renderKeyed, showBusy } from 'moodboard-app/behaviors';
 import { formatDate } from 'moodboard-app/render';
 
 /** @import { Block } from 'moodboard-app/api' */
@@ -107,23 +107,31 @@ class MoodboardNotesElement extends Brick {
 			? store.get().notes[ this.#block.key ]
 			: undefined;
 
-		$list.replaceChildren(
-			...( notes?.items ?? [] ).map( ( note ) => {
-				const $item = clone( 'moodboard-note' );
-				/** @type {HTMLElement} */
-				const $delete = $item.querySelector(
-					'[data-action="delete-note"]'
-				);
-
-				fill( $item, {
-					content: note.content,
-					date: formatDate( note.date ),
-				} );
-				$delete.dataset.id = note.id.toString();
-
-				return $item;
-			} )
+		const items = new Map(
+			( notes?.items ?? [] ).map( ( note ) => [
+				note.id.toString(),
+				note,
+			] )
 		);
+
+		// A note deleted gives its focus to the nearest one.
+		renderKeyed( $list, [ ...items.keys() ], ( id ) => {
+			const note = items.get( id );
+			const $item = clone( 'moodboard-note' );
+			/** @type {HTMLElement} */
+			const $delete = $item.querySelector(
+				'[data-action="delete-note"]'
+			);
+
+			fill( $item, {
+				content: note.content,
+				date: formatDate( note.date ),
+			} );
+			$item.dataset.id = id;
+			$delete.dataset.id = id;
+
+			return $item;
+		} );
 		fill( this, { error: notes?.error ?? '' } );
 	}
 }
