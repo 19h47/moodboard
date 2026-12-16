@@ -18,6 +18,20 @@ import {
 	textsBase,
 } from 'moodboard-app/app';
 
+// A route read whole, its headers asked for, fails as any request does: apiFetch throws its response as it is, whose
+// code, such as a nonce expired, which apiFetch renews and asks again with, and message are read.
+apiFetch.use( async ( options, next ) => {
+	try {
+		return await next( options );
+	} catch ( error ) {
+		if ( ! ( error instanceof Response ) ) {
+			throw error;
+		}
+
+		throw await error.json().catch( () => error );
+	}
+} );
+
 /**
  * A channel.
  *
