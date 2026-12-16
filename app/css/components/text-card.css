@@ -10,7 +10,7 @@
 	}
 
 	.moodboard-text-card__text {
-		max-block-size: 100%;
+		block-size: 100%; /* The square, which its fade follows, rather than its lines: a short text fades not */
 		overflow: hidden;
 		font-size: var(--app-text-s);
 		white-space: pre-wrap;
