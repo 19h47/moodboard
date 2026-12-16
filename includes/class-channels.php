@@ -73,6 +73,41 @@ class Channels {
 		add_filter( 'rest_' . self::TAXONOMY . '_query', array( $this, 'list_own' ) );
 		add_action( 'pre_delete_term', array( $this, 'keep_blocks' ), 10, 2 );
 		add_action( 'rest_api_init', array( $this, 'register_covers' ) );
+		add_action( 'deleted_user', array( $this, 'reassign' ), 10, 2 );
+	}
+
+	/**
+	 * Give the channels of a user deleted to the user their blocks go to, else delete them, as their blocks are: a channel
+	 * of no one is read by no one.
+	 *
+	 * @param int   $user_id  ID of the user deleted.
+	 * @param mixed $reassign ID of the user their posts go to, null for none, as core passes it, which may be a string.
+	 * @return void
+	 */
+	public function reassign( int $user_id, mixed $reassign ): void {
+		$reassign    = (int) $reassign;
+		$channel_ids = get_terms(
+			array(
+				'taxonomy'   => self::TAXONOMY,
+				'hide_empty' => false,
+				'fields'     => 'ids',
+				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- The channels of a user deleted.
+					array(
+						'key'   => self::AUTHOR,
+						'value' => $user_id,
+						'type'  => 'NUMERIC',
+					),
+				),
+			)
+		);
+
+		foreach ( is_array( $channel_ids ) ? $channel_ids : array() as $channel_id ) {
+			if ( $reassign ) {
+				update_term_meta( (int) $channel_id, self::AUTHOR, $reassign );
+			} else {
+				wp_delete_term( (int) $channel_id, self::TAXONOMY );
+			}
+		}
 	}
 
 	/**
@@ -304,7 +339,21 @@ class Channels {
 			return $term;
 		}
 
-		$term->slug = sanitize_title( $term->name ) . '-' . get_current_user_id();
+		$slug  = sanitize_title( $term->name ) . '-' . get_current_user_id();
+		$taken = get_term_by( 'slug', $slug, self::TAXONOMY );
+
+		// A channel of the curator renamed since keeps the slug its name gave: the new one takes another.
+		if ( $taken instanceof WP_Term && $taken->name !== $term->name ) {
+			$slug = wp_unique_term_slug(
+				$slug,
+				(object) array(
+					'taxonomy' => self::TAXONOMY,
+					'parent'   => (int) ( $term->parent ?? 0 ),
+				)
+			);
+		}
+
+		$term->slug = $slug;
 
 		return $term;
 	}
