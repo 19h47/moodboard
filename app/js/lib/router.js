@@ -263,17 +263,27 @@ function sharedOf( url ) {
 }
 
 /**
- * Goes back to where the view shown was opened from, in the app as it is open; a view opened first, as from a link or
- * once reloaded, goes to `url`.
+ * Goes back to where the view shown was opened from, in the app as it is open, past the blocks gone to from it, such as
+ * the next one; a view opened first, as from a link or once reloaded, goes to `url` in its place, so that the history
+ * leads to it no more, as a block deleted.
  *
- * @param {string} url Where to go without a view before.
+ * @param {string} url Where to go: a channel, or the index.
  * @return {Promise<NavigationHistoryEntry>} Once the view gone to shows.
  */
 export function back( url ) {
-	const previous = navigation.entries()[ navigation.currentEntry.index - 1 ];
-	const { finished } = previous?.sameDocument
-		? navigation.back()
-		: navigation.navigate( url );
+	const { view, id } = routeOf( url );
+	const before = navigation
+		.entries()
+		.slice( 0, navigation.currentEntry.index )
+		.findLast( ( entry ) => {
+			const route =
+				entry.sameDocument && entry.url && routeOf( entry.url );
+
+			return route && route.view === view && route.id === id;
+		} );
+	const { finished } = before
+		? navigation.traverseTo( before.key )
+		: navigation.navigate( url, { history: 'replace' } );
 
 	return finished;
 }
