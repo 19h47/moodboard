@@ -9,7 +9,7 @@ import {
 	fillVideo,
 	preloadImage,
 } from 'moodboard-app/dom';
-import { formatKind, nameOf } from 'moodboard-app/render';
+import { nameOf } from 'moodboard-app/render';
 import { urlOf } from 'moodboard-app/router';
 import { scramble } from 'moodboard-app/scramble';
 
@@ -275,9 +275,7 @@ class MoodboardPresentElement extends Brick {
 		fill( this, {
 			text:
 				( 'text' === block?.kind && block.text ) ||
-				( ! hasImage && ! isVideo && block
-					? block.label || formatKind( block.mime )
-					: '' ),
+				( ! hasImage && ! isVideo && block ? nameOf( block ) : '' ),
 			position: block
 				? sprintf(
 						/* translators: 1: position of the block, 2: number of blocks. */
