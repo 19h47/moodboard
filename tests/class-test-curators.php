@@ -143,4 +143,42 @@ class Test_Curators extends TestCase {
 		$this->assertSame( 403, $this->request( 'POST', "/wp/v2/media/$other", array( 'title' => 'La falaise' ) )->get_status() );
 		$this->assertSame( 200, $this->request( 'DELETE', "/wp/v2/media/$own", array( 'force' => true ) )->get_status() );
 	}
+
+	/**
+	 * The grid of the library, and its list, leave the blocks of others out, and the images of their links: their own,
+	 * and the media of the library that are no blocks, stay.
+	 *
+	 * @return void
+	 */
+	public function test_the_library_leaves_out_the_blocks_of_others(): void {
+		$block   = $this->add_media();
+		$library = $this->add_media( array(), false );
+		$link    = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'title' => 'Une page' ) )->get_data()['id'];
+		$image   = self::factory()->attachment->create(
+			array(
+				'post_author' => get_current_user_id(),
+				'post_parent' => $link,
+			)
+		);
+
+		$this->as_user( 'moodboard_curator' );
+
+		$own   = $this->add_media();
+		$query = apply_filters(
+			'ajax_query_attachments_args',
+			array(
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit,private',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			)
+		);
+		$ids   = new \WP_Query( $query )->posts;
+
+		$this->assertContains( $own, $ids );
+		$this->assertContains( $library, $ids );
+		$this->assertNotContains( $block, $ids );
+		$this->assertNotContains( $image, $ids );
+	}
+
 }

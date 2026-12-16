@@ -78,6 +78,27 @@ class Links {
 	 */
 	public function hooks(): void {
 		add_action( 'rest_after_insert_' . Posts::LINK, array( $this, 'describe' ), 10, 3 );
+		add_action( 'before_delete_post', array( $this, 'delete_image' ), 10, 2 );
+	}
+
+	/**
+	 * Delete the image of a link deleted, which it was copied for: core would keep it in the library, attached to no post,
+	 * which anyone then reads.
+	 *
+	 * @param int     $post_id Post ID.
+	 * @param WP_Post $post    Post.
+	 * @return void
+	 */
+	public function delete_image( int $post_id, WP_Post $post ): void {
+		if ( Posts::LINK !== $post->post_type ) {
+			return;
+		}
+
+		$image_id = (int) get_post_thumbnail_id( $post );
+
+		if ( $image_id && wp_get_post_parent_id( $image_id ) === $post_id ) {
+			wp_delete_attachment( $image_id, true );
+		}
 	}
 
 	/**
