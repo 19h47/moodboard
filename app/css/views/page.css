@@ -37,4 +37,18 @@
 		display: grid;
 		gap: var(--app-space-m);
 	}
+
+	/* The bar of the blocks selected, fixed at the bottom of the screen, leaves the last cards above it */
+	body:has(> .moodboard-selection:not([hidden])) .moodboard-page > .app-content {
+		padding-block-end: calc(var(--app-space-xl) * 3); /* Its height, as its pills wrap on a phone */
+	}
+
+	/* A view gives way to the next one at once, the image of a media too, for whom motion is reduced */
+	@media (prefers-reduced-motion: reduce) {
+		::view-transition-group(*),
+		::view-transition-old(*),
+		::view-transition-new(*) {
+			animation: none;
+		}
+	}
 }
