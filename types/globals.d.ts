@@ -47,6 +47,7 @@ declare global {
 		readonly key: string;
 		readonly index: number;
 		readonly sameDocument: boolean;
+		readonly url: string | null;
 	}
 
 	interface NavigationDestination {
@@ -85,7 +86,7 @@ declare global {
 			url: string,
 			options?: { history?: 'auto' | 'push' | 'replace' }
 		) => NavigationResult;
-		back: () => NavigationResult;
+		traverseTo: ( key: string ) => NavigationResult;
 		addEventListener: ( (
 			type: 'navigate',
 			listener: ( event: NavigateEvent ) => void,

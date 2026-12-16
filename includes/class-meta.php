@@ -106,8 +106,8 @@ class Meta {
 	}
 
 	/**
-	 * Give a block of an image who made it, as its file says, its credit, else its copyright, as WordPress reads them
-	 * once it is added: the REST API answers it after.
+	 * Give a block of an image who made it, as its file says, once WordPress reads it as it is added: the REST API answers
+	 * it after. An image imported from its URL is marked a block after, which marks it: Media::file_imported().
 	 *
 	 * @param array<string,mixed> $metadata      Metadata of the attachment.
 	 * @param int                 $attachment_id Attachment ID.
@@ -115,19 +115,31 @@ class Meta {
 	 * @return array<string,mixed>
 	 */
 	public function read_by( array $metadata, int $attachment_id, string $context ): array {
+		if ( 'create' === $context ) {
+			self::give_by( $attachment_id, $metadata );
+		}
+
+		return $metadata;
+	}
+
+	/**
+	 * Give a block of an image who made it, as its file says, its credit, else its copyright, unless it says already.
+	 *
+	 * @param int                 $attachment_id Attachment ID.
+	 * @param array<string,mixed> $metadata      Metadata of the attachment.
+	 * @return void
+	 */
+	public static function give_by( int $attachment_id, array $metadata ): void {
 		$image  = is_array( $metadata['image_meta'] ?? null ) ? $metadata['image_meta'] : array();
 		$credit = trim( (string) ( $image['credit'] ?? '' ) );
 		$by     = '' !== $credit ? $credit : trim( (string) ( $image['copyright'] ?? '' ) );
 
 		if (
-			'create' === $context &&
 			'' !== $by &&
 			get_post_meta( $attachment_id, self::BLOCK, true ) &&
 			'' === (string) get_post_meta( $attachment_id, self::BY, true )
 		) {
 			update_post_meta( $attachment_id, self::BY, sanitize_text_field( $by ) );
 		}
-
-		return $metadata;
 	}
 }

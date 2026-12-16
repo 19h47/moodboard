@@ -414,4 +414,24 @@ class Test_Blocks extends TestCase {
 		$this->assertContains( $theirs->get_status(), array( 401, 403 ) );
 		$this->assertContains( $taken->get_status(), array( 401, 403 ) );
 	}
+
+	/**
+	 * A link deleted deletes its image, which no one reads then.
+	 *
+	 * @return void
+	 */
+	public function test_a_link_deleted_deletes_its_image(): void {
+		$link  = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'title' => 'Une page' ) )->get_data()['id'];
+		$image = self::factory()->attachment->create(
+			array(
+				'post_author' => get_current_user_id(),
+				'post_parent' => $link,
+			)
+		);
+
+		update_post_meta( $link, '_thumbnail_id', $image );
+
+		$this->assertSame( 200, $this->request( 'DELETE', "/wp/v2/moodboard-links/$link", array( 'force' => true ) )->get_status() );
+		$this->assertNull( get_post( $image ) );
+	}
 }

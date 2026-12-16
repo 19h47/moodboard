@@ -18,7 +18,7 @@ use WP_REST_Request;
 
 /**
  * Lists the media that are the blocks of the curator, `GET /wp/v2/media?moodboard_block=1`, in a channel or none, for the
- * index. Core imports an image from its URL, `POST /wp/v2/media` with `url`, but leaves out the channels and the meta the
+ * index; any other list of the media, of the REST API or of the library, leaves the blocks of others out. Core imports an image from its URL, `POST /wp/v2/media` with `url`, but leaves out the channels and the meta the
  * request gives, which it checked the curator may give: they are given here, the source being the URL unless the
  * request says another.
  *
@@ -45,6 +45,8 @@ class Media {
 		add_filter( 'rest_attachment_collection_params', array( $this, 'add_block_param' ) );
 		add_filter( 'register_post_type_args', array( $this, 'set_controller' ), 10, 2 );
 		add_filter( 'rest_attachment_query', array( $this, 'list_blocks' ), 10, 2 );
+		add_filter( 'ajax_query_attachments_args', array( $this, 'leave_out_of_library' ) );
+		add_action( 'pre_get_posts', array( $this, 'leave_out_of_list' ) );
 		add_filter( 'posts_where', array( $this, 'leave_out_blocks_of_others' ), 10, 2 );
 		add_action( 'rest_after_insert_attachment', array( $this, 'file_imported' ), 10, 3 );
 	}
@@ -106,8 +108,32 @@ class Media {
 	}
 
 	/**
-	 * Leave the blocks of others out of a list of the media of the REST API: those of the curator and any other media of
-	 * the library stay.
+	 * Leave the blocks of others out of the grid of the library, and of the modal of the media, which ask for it.
+	 *
+	 * @param array<string,mixed> $query Arguments of WP_Query.
+	 * @return array<string,mixed>
+	 */
+	public function leave_out_of_library( array $query ): array {
+		$query[ self::OTHERS_LEFT_OUT ] = true;
+
+		return $query;
+	}
+
+	/**
+	 * Leave the blocks of others out of the list of the library, the screen of the media in its mode of a list.
+	 *
+	 * @param WP_Query $query The query.
+	 * @return void
+	 */
+	public function leave_out_of_list( WP_Query $query ): void {
+		if ( is_admin() && $query->is_main_query() && 'attachment' === $query->get( 'post_type' ) ) {
+			$query->set( self::OTHERS_LEFT_OUT, true );
+		}
+	}
+
+	/**
+	 * Leave the blocks of others out of a list of the media, and the images of their links: those of the curator and any
+	 * other media of the library stay.
 	 *
 	 * @param string   $where The WHERE clause.
 	 * @param WP_Query $query The query.
@@ -121,9 +147,14 @@ class Media {
 		}
 
 		return $where . $wpdb->prepare(
-			" AND ( {$wpdb->posts}.post_author = %d OR NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} WHERE {$wpdb->postmeta}.post_id = {$wpdb->posts}.ID AND {$wpdb->postmeta}.meta_key = %s AND {$wpdb->postmeta}.meta_value = '1' ) )",
+			" AND ( {$wpdb->posts}.post_author = %d OR (
+				NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} WHERE {$wpdb->postmeta}.post_id = {$wpdb->posts}.ID AND {$wpdb->postmeta}.meta_key = %s AND {$wpdb->postmeta}.meta_value = '1' )
+				AND NOT EXISTS ( SELECT 1 FROM {$wpdb->posts} AS moodboard_parent WHERE moodboard_parent.ID = {$wpdb->posts}.post_parent AND moodboard_parent.post_type IN ( %s, %s ) )
+			) )",
 			get_current_user_id(),
-			Meta::BLOCK
+			Meta::BLOCK,
+			Posts::TEXT,
+			Posts::LINK
 		);
 	}
 
@@ -150,5 +181,10 @@ class Media {
 		$meta = ( is_array( $request['meta'] ) ? $request['meta'] : array() ) + array( Meta::SOURCE => $request['url'] );
 
 		new WP_REST_Post_Meta_Fields( 'attachment' )->update_value( $meta, $attachment->ID );
+
+		// Core read the file before the meta came: a block takes who made it now.
+		$metadata = wp_get_attachment_metadata( $attachment->ID );
+
+		Meta::give_by( $attachment->ID, is_array( $metadata ) ? $metadata : array() );
 	}
 }

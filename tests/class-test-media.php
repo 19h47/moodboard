@@ -129,4 +129,31 @@ class Test_Media extends TestCase {
 		$this->assertSame( 400, $page->get_status() );
 		$this->assertSame( 403, $theft->get_status() );
 	}
+
+	/**
+	 * An image imported from its URL takes who made it from its file, as one uploaded does.
+	 *
+	 * @return void
+	 */
+	public function test_an_imported_image_takes_who_made_it(): void {
+		add_filter(
+			'wp_read_image_metadata',
+			function ( array $meta ): array {
+				$meta['credit'] = 'Robert Smithson';
+
+				return $meta;
+			}
+		);
+
+		$response = $this->request(
+			'POST',
+			'/wp/v2/media',
+			array(
+				'url'  => 'http://example.org/jetee.png',
+				'meta' => array( 'moodboard_block' => true ),
+			)
+		);
+
+		$this->assertSame( 'Robert Smithson', get_post_meta( $response->get_data()['id'], 'moodboard_by', true ) );
+	}
 }

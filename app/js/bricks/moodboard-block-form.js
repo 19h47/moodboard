@@ -43,9 +43,10 @@ class MoodboardBlockFormElement extends Brick {
 							.includes( shown.kind );
 					}
 				);
+				// The image of a link is the one of its page, its alternative text none of the curator's.
 				this.querySelector( '[data-row="alt"]' ).toggleAttribute(
 					'hidden',
-					! shown.image
+					'media' !== shown.kind || ! shown.image
 				);
 			},
 			{ signal }

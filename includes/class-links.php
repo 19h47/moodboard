@@ -78,6 +78,27 @@ class Links {
 	 */
 	public function hooks(): void {
 		add_action( 'rest_after_insert_' . Posts::LINK, array( $this, 'describe' ), 10, 3 );
+		add_action( 'before_delete_post', array( $this, 'delete_image' ), 10, 2 );
+	}
+
+	/**
+	 * Delete the image of a link deleted, which it was copied for: core would keep it in the library, attached to no post,
+	 * which anyone then reads.
+	 *
+	 * @param int     $post_id Post ID.
+	 * @param WP_Post $post    Post.
+	 * @return void
+	 */
+	public function delete_image( int $post_id, WP_Post $post ): void {
+		if ( Posts::LINK !== $post->post_type ) {
+			return;
+		}
+
+		$image_id = (int) get_post_thumbnail_id( $post );
+
+		if ( $image_id && wp_get_post_parent_id( $image_id ) === $post_id ) {
+			wp_delete_attachment( $image_id, true );
+		}
 	}
 
 	/**
@@ -98,11 +119,14 @@ class Links {
 		$details = self::get_details( $url );
 		$title   = '' !== $details['title'] ? $details['title'] : $url;
 
+		// Slashed, as core unslashes what it saves.
 		wp_update_post(
-			array(
-				'ID'           => $link->ID,
-				'post_title'   => $title,
-				'post_content' => $details['description'],
+			wp_slash(
+				array(
+					'ID'           => $link->ID,
+					'post_title'   => $title,
+					'post_content' => $details['description'],
+				)
 			)
 		);
 
@@ -236,7 +260,17 @@ class Links {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
+		// No larger than a file uploaded, as core imports one from its URL: its download stops a byte past it.
+		$max_size = wp_max_upload_size();
+		$limit    = static function ( array $args ) use ( $max_size ): array {
+			$args['limit_response_size'] = $max_size + 1;
+
+			return $args;
+		};
+
+		add_filter( 'http_request_args', $limit );
 		$file = download_url( $url, self::TIMEOUT );
+		remove_filter( 'http_request_args', $limit );
 
 		if ( is_wp_error( $file ) ) {
 			return 0;
@@ -244,7 +278,7 @@ class Links {
 
 		$extension = self::IMAGE_EXTENSIONS[ (string) wp_get_image_mime( $file ) ] ?? '';
 
-		if ( '' === $extension ) {
+		if ( '' === $extension || wp_filesize( $file ) > $max_size ) {
 			wp_delete_file( $file );
 
 			return 0;

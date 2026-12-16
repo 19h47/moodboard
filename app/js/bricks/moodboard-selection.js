@@ -69,6 +69,15 @@ class MoodboardSelectionElement extends Brick {
 							? channels.items.find( ( item ) => item.id === id )
 							: null;
 
+					// The bar hidden with the focus, once its blocks are changed, gives it to the button that selects.
+					if ( ! selecting && this.matches( ':focus-within' ) ) {
+						/** @type {HTMLElement|null} */ (
+							document.querySelector(
+								'moodboard-select-toggle button'
+							)
+						)?.focus();
+					}
+
 					this.hidden = ! selecting;
 					fill( this, {
 						count: selection.length

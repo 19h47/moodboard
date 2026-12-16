@@ -105,6 +105,36 @@ class Test_Channels extends TestCase {
 	}
 
 	/**
+	 * A channel of links gives its card the images of their pages, latest first, as those of its media.
+	 *
+	 * @return void
+	 */
+	public function test_a_channel_has_the_images_of_its_links_as_covers(): void {
+		$books  = $this->add_channel( 'Livres' );
+		$images = array();
+
+		foreach ( range( 1, 2 ) as $day ) {
+			$link     = $this->request(
+				'POST',
+				'/wp/v2/moodboard-links',
+				array(
+					'title'              => "Un livre $day",
+					'date'               => "2026-11-0{$day}T12:00:00",
+					'moodboard-channels' => array( $books ),
+				)
+			)->get_data()['id'];
+			$image_id = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/33772.jpg', $link );
+
+			set_post_thumbnail( $link, $image_id );
+			$images[ $day ] = wp_get_attachment_image_src( $image_id, 'medium_large' )[0];
+		}
+
+		$channels = array_column( $this->request( 'GET', '/wp/v2/moodboard-channels' )->get_data(), 'moodboard_covers', 'id' );
+
+		$this->assertSame( array( $images[2], $images[1] ), array_column( $channels[ $books ], 'url' ) );
+	}
+
+	/**
 	 * A channel keeps the order its curator gives its blocks, each ID once, as integers.
 	 *
 	 * @return void

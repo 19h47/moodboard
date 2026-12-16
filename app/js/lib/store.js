@@ -327,9 +327,6 @@ class MoodboardStore extends Store {
 			uploads: [],
 		} );
 
-		// A page left deletes the blocks deleted at once, its requests going on after it.
-		addEventListener( 'pagehide', () => this.#commitDelete( true ) );
-
 		// The system theme, until one is chosen.
 		darkQuery.addEventListener( 'change', ( { matches } ) => {
 			this.set( ( state ) =>
@@ -339,9 +336,15 @@ class MoodboardStore extends Store {
 			);
 		} );
 
-		// Back to the app, what was added meanwhile shows, such as a block shared from a phone: the lists loaded wait otherwise.
+		// A page hidden deletes the blocks deleted at once, its requests going on after it: a phone may discard it unseen,
+		// without pagehide. Back to the app, what was added meanwhile shows, such as a block shared from a phone: the lists
+		// loaded wait otherwise.
 		document.addEventListener( 'visibilitychange', () => {
 			const { view, arranging } = this.get();
+
+			if ( 'hidden' === document.visibilityState ) {
+				this.#commitDelete( true );
+			}
 
 			// Blocks being put in order keep the order given, until it is kept.
 			if (
@@ -492,7 +495,8 @@ class MoodboardStore extends Store {
 			const { blocks, corrected } = await api.fetchBlocks(
 				channelId,
 				search,
-				this.#signal( key )
+				// One search at a time: the next one typed stops the one before, whose results would come after it.
+				this.#signal( key.startsWith( 'search-' ) ? 'search' : key )
 			);
 
 			this.set( ( state ) => {
@@ -705,7 +709,8 @@ class MoodboardStore extends Store {
 
 	/**
 	 * Puts blocks added first in the lists loaded they belong to, as the latest: the index, and the channel they went
-	 * into, whose order they are not in yet. A search goes, which may not find them.
+	 * into, whose order they are not in yet. The other searches go, which may not find them; the one shown stays, to load
+	 * again.
 	 *
 	 * @param {number}  channelId The channel, 0 for the index.
 	 * @param {Block[]} blocks    The blocks added, the latest last.
@@ -714,11 +719,16 @@ class MoodboardStore extends Store {
 		const keys = blocks.map( ( block ) => block.key ).reverse();
 		const into = [ 'index', `channel-${ channelId }` ];
 
+		const shown = shownListKey( this.get() );
+
 		this.set( ( state ) => ( {
 			...state,
 			lists: Object.fromEntries(
 				Object.entries( state.lists )
-					.filter( ( [ key ] ) => ! key.startsWith( 'search-' ) )
+					.filter(
+						( [ key ] ) =>
+							! key.startsWith( 'search-' ) || key === shown
+					)
 					.map( ( [ key, list ] ) => [
 						key,
 						into.includes( key )
@@ -826,8 +836,13 @@ class MoodboardStore extends Store {
 					requests.length
 				)
 		);
-		// The channels only change, their counts.
-		await this.#fetchChannels();
+		// The channels only change, their counts, and a search shown, which may find them.
+		const shown = shownListKey( this.get() );
+
+		await Promise.all( [
+			this.#fetchChannels(),
+			shown.startsWith( 'search-' ) && this.loadList( shown ),
+		] );
 
 		return ! errors.length;
 	}
@@ -1078,13 +1093,18 @@ class MoodboardStore extends Store {
 
 	/**
 	 * Starts putting the blocks of the channel shown in order, or ends it; the cards are no longer selected, and a search
-	 * ends: the order is the one of every block of the channel.
+	 * ends: the order is the one of every block of the channel. Undo ends too.
 	 *
 	 * @param {boolean} arranging Whether the blocks are being put in order.
 	 */
 	setArranging( arranging ) {
 		if ( arranging && this.get().query ) {
 			this.setQuery( '' );
+		}
+
+		// The order kept holds the blocks shown: blocks deleted are deleted first, which Undo would bring back out of it.
+		if ( arranging ) {
+			this.#commitDelete();
 		}
 
 		this.set( ( state ) => ( {

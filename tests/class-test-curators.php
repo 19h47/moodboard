@@ -143,4 +143,83 @@ class Test_Curators extends TestCase {
 		$this->assertSame( 403, $this->request( 'POST', "/wp/v2/media/$other", array( 'title' => 'La falaise' ) )->get_status() );
 		$this->assertSame( 200, $this->request( 'DELETE', "/wp/v2/media/$own", array( 'force' => true ) )->get_status() );
 	}
+
+	/**
+	 * A curator renamed a channel, whose slug stays, then names another as its old name, which another curator gives a
+	 * channel too: the new one takes a slug of its own.
+	 *
+	 * @return void
+	 */
+	public function test_a_curator_names_a_channel_as_one_renamed(): void {
+		$this->add_channel( 'Lieux' );
+		$this->as_user( 'moodboard_curator' );
+
+		$renamed = $this->add_channel( 'Lieux' );
+
+		$this->request( 'POST', "/wp/v2/moodboard-channels/$renamed", array( 'name' => 'Endroits' ) );
+
+		$response = $this->request( 'POST', '/wp/v2/moodboard-channels', array( 'name' => 'Lieux' ) );
+
+		$this->assertSame( 201, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+	}
+
+	/**
+	 * The grid of the library, and its list, leave the blocks of others out, and the images of their links: their own,
+	 * and the media of the library that are no blocks, stay.
+	 *
+	 * @return void
+	 */
+	public function test_the_library_leaves_out_the_blocks_of_others(): void {
+		$block   = $this->add_media();
+		$library = $this->add_media( array(), false );
+		$link    = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'title' => 'Une page' ) )->get_data()['id'];
+		$image   = self::factory()->attachment->create(
+			array(
+				'post_author' => get_current_user_id(),
+				'post_parent' => $link,
+			)
+		);
+
+		$this->as_user( 'moodboard_curator' );
+
+		$own   = $this->add_media();
+		$query = apply_filters(
+			'ajax_query_attachments_args',
+			array(
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit,private',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			)
+		);
+		$ids   = new \WP_Query( $query )->posts;
+
+		$this->assertContains( $own, $ids );
+		$this->assertContains( $library, $ids );
+		$this->assertNotContains( $block, $ids );
+		$this->assertNotContains( $image, $ids );
+	}
+
+	/**
+	 * The channels of a curator deleted go to the user their blocks go to, else are deleted.
+	 *
+	 * @return void
+	 */
+	public function test_the_channels_of_a_curator_deleted_go_with_their_blocks(): void {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+
+		$kept    = $this->add_channel( 'Lieux' );
+		$curator = get_current_user_id();
+		$heir    = $this->as_user( 'moodboard_curator' );
+
+		wp_delete_user( $curator, $heir );
+
+		$this->assertSame( $heir, \Moodboard\Channels::get_author( $kept ) );
+
+		$gone = $this->add_channel( 'Visages' );
+
+		wp_delete_user( $heir );
+
+		$this->assertNull( get_term( $gone, 'moodboard_channel' ) );
+	}
 }
