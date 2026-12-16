@@ -5,7 +5,8 @@ import { Component } from 'moodboard-app/component';
  * image or a page. It adds nothing itself: it says what is added, the event `add` with `{ files, text }`, and its place
  * adds it. While its place adds, its attribute `busy` holds it.
  *
- * Its API: `text`, the text written, which a place sets to what is shared, to add as it is or once changed.
+ * Its API: `text`, the text written, which a place sets to what is shared, to add as it is or once changed, and empties
+ * once it is added.
  */
 export class AddBlockElement extends Component {
 	static properties = [ 'text' ];
@@ -48,9 +49,9 @@ export class AddBlockElement extends Component {
 			( event ) => {
 				event.preventDefault();
 
+				// The text stays until its place has added it, which empties it: one that fails is written again.
 				if ( $text.value.trim() ) {
 					this.#add( [], $text.value );
-					$form.reset();
 				}
 			},
 			{ signal }

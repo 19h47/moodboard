@@ -38,6 +38,7 @@ class MoodboardAddElement extends Brick {
 				);
 
 				if ( isAdded ) {
+					$add.text = '';
 					$dialog.close();
 				}
 			},
