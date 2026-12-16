@@ -142,7 +142,10 @@ class Search {
 			return $args;
 		}
 
-		$corrected          = $this->correct( $search );
+		// The media of the library that are no blocks, as the inserter of the editor searches them, keep their search.
+		$rest_base          = (string) get_taxonomy( Channels::TAXONOMY )->rest_base;
+		$of_blocks          = 'attachment' !== $args['post_type'] || ! empty( $request[ Meta::BLOCK ] ) || ! empty( $request[ $rest_base ] );
+		$corrected          = $of_blocks ? $this->correct( $search ) : $search;
 		$args['s']          = $corrected;
 		$args[ self::META ] = true;
 
