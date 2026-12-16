@@ -21,13 +21,14 @@ const PLAY_MS = 5000;
 /**
  * The blocks of what shows, one at a time, over the whole screen: the blocks of the grid shown from its first, or those
  * of the channel a block shown was opened from, from it. ← and → go from one to the next, as a swipe does, the space
- * plays them on their own, Escape ends it, out of the full screen and its dialog together. Ended on another block, the
- * page of a block gives way to the page of that one, a grid shows its card.
+ * plays them on their own, a video to its end, Escape ends it, out of the full screen and its dialog together. Ended on
+ * another block, the page of a block gives way to the page of that one, a grid shows its card.
  */
 class MoodboardPresentElement extends Brick {
 	/** @type {Block[]} */
 	#blocks = [];
 	#index = 0;
+	#isPlaying = false;
 	/** @type {number} */
 	#timer = 0;
 
@@ -37,6 +38,18 @@ class MoodboardPresentElement extends Brick {
 		const $play = this.querySelector( '[data-action="play"]' );
 		/** @type {HTMLVideoElement} */
 		const $video = this.querySelector( '[data-field="video"]' );
+
+		// A video played to its end, while the blocks play, gives way to the next.
+		$video.addEventListener(
+			'ended',
+			() => {
+				if ( this.#isPlaying ) {
+					this.#go( 1 );
+				}
+			},
+			{ signal }
+		);
+
 		$dialog.addEventListener(
 			'command',
 			( /** @type {CommandEvent} */ event ) => {
@@ -127,7 +140,7 @@ class MoodboardPresentElement extends Brick {
 				}
 
 				if ( 'play' === action ) {
-					this.#play( $play, ! this.#timer );
+					this.#play( $play, ! this.#isPlaying );
 				}
 			},
 			{ signal }
@@ -157,7 +170,7 @@ class MoodboardPresentElement extends Brick {
 					)
 				) {
 					event.preventDefault();
-					this.#play( $play, ! this.#timer );
+					this.#play( $play, ! this.#isPlaying );
 				}
 			},
 			{ signal }
@@ -230,11 +243,33 @@ class MoodboardPresentElement extends Brick {
 	 * @param {boolean}           isPlaying Whether they play.
 	 */
 	#play( $play, isPlaying ) {
-		clearInterval( this.#timer );
-		this.#timer = isPlaying
-			? setInterval( () => this.#go( 1 ), PLAY_MS )
-			: 0;
+		this.#isPlaying = isPlaying;
 		$play.setAttribute( 'aria-pressed', isPlaying.toString() );
+		this.#wait();
+	}
+
+	/**
+	 * While the blocks play, the one shown gives way to the next after a moment, a video once it has played to its end;
+	 * a video the browser does not play on its own waits the moment too. A block gone to starts the moment again.
+	 */
+	#wait() {
+		clearTimeout( this.#timer );
+
+		if ( ! this.#isPlaying ) {
+			return;
+		}
+
+		/** @type {HTMLVideoElement} */
+		const $video = this.querySelector( '[data-field="video"]' );
+		const next = () => {
+			this.#timer = setTimeout( () => this.#go( 1 ), PLAY_MS );
+		};
+
+		if ( $video.hidden ) {
+			next();
+		} else {
+			$video.play().catch( next );
+		}
 	}
 
 	/**
@@ -271,6 +306,7 @@ class MoodboardPresentElement extends Brick {
 		$image.alt = block ? block.alt || nameOf( block ) : '';
 		fillVideo( $video, isVideo ? block.url : '' );
 		this.#preloadNeighbours();
+		this.#wait();
 
 		fill( this, {
 			text:
