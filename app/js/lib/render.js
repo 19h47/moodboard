@@ -135,7 +135,7 @@ export function renderBlock( block, from ) {
 		title: block.label,
 		text: block.text,
 		kind: block.image ? '' : formatKind( block.mime ),
-		host: 'link' === block.kind ? hostOf( block.url ) : '',
+		host: 'link' === block.kind && ! block.image ? hostOf( block.url ) : '',
 		select: sprintf(
 			/* translators: %s: name of a block. */
 			__( 'Select %s', 'moodboard' ),
