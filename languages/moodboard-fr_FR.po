@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moodboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moodboard\n"
-"POT-Creation-Date: 2026-11-25T15:35:48+00:00\n"
+"POT-Creation-Date: 2026-12-16T16:01:39+00:00\n"
 "PO-Revision-Date: 2026-11-16T09:11:30+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -189,7 +189,7 @@ msgstr "Rechercher (/)"
 msgid "Present"
 msgstr "Présenter"
 
-#: app/partials/moodboard-app.php:74 app/js/bricks/moodboard-selection.js:85
+#: app/partials/moodboard-app.php:74 app/js/bricks/moodboard-selection.js:94
 msgid "Select blocks"
 msgstr "Sélectionner des blocs"
 
@@ -327,7 +327,7 @@ msgstr "Connecter les blocs sélectionnés"
 msgid "A channel is read by its curator only."
 msgstr "Seul son curateur lit un canal."
 
-#: includes/class-channels.php:91
+#: includes/class-channels.php:127
 msgid ""
 "The latest images of the channel and of its sub-channels, at the size of a "
 "card."
@@ -335,21 +335,21 @@ msgstr ""
 "Les dernières images du canal et de ses sous-canaux, à la taille d’une "
 "vignette."
 
-#: includes/class-channels.php:159
+#: includes/class-channels.php:220
 msgctxt "moodboard channels general name"
 msgid "Channels"
 msgstr "Canaux"
 
-#: includes/class-channels.php:160
+#: includes/class-channels.php:221
 msgctxt "moodboard channels singular name"
 msgid "Channel"
 msgstr "Canal"
 
-#: includes/class-channels.php:196
+#: includes/class-channels.php:257
 msgid "The curator of the channel."
 msgstr "La personne qui cure le canal."
 
-#: includes/class-channels.php:207
+#: includes/class-channels.php:268
 msgid ""
 "The blocks of the channel, in the order its curator gave them: a block added "
 "since comes first."
@@ -357,7 +357,7 @@ msgstr ""
 "Les blocs du canal, dans l’ordre que leur a donné la personne qui le cure : "
 "un bloc ajouté depuis vient en premier."
 
-#: includes/class-channels.php:272
+#: includes/class-channels.php:333
 msgid "A channel goes under one of your channels only."
 msgstr "Un canal ne va que dans l’un de vos canaux."
 
@@ -365,7 +365,7 @@ msgstr "Un canal ne va que dans l’un de vos canaux."
 msgid "A block is read by its curator only."
 msgstr "Seul son curateur lit un bloc."
 
-#: includes/class-media.php:60
+#: includes/class-media.php:62
 msgid "Limit the result to the blocks of the moodboard of the current user."
 msgstr "Limiter le résultat aux blocs du moodboard de l’utilisateur courant."
 
@@ -419,15 +419,15 @@ msgid "Could not rename the update folder."
 msgstr "Impossible de renommer le dossier de la mise à jour."
 
 #. translators: %s: name of a channel.
-#: app/js/bricks/moodboard-add.js:76
+#: app/js/bricks/moodboard-add.js:77
 msgid "Add to %s"
 msgstr "Ajouter dans « %s »"
 
-#: app/js/bricks/moodboard-add.js:79
+#: app/js/bricks/moodboard-add.js:80
 msgid "Add to the index"
 msgstr "Ajouter à l’index"
 
-#: app/js/bricks/moodboard-block-form.js:82
+#: app/js/bricks/moodboard-block-form.js:83
 msgid "The block could not be saved."
 msgstr "Le bloc n’a pas pu être enregistré."
 
@@ -447,7 +447,7 @@ msgstr "%1$d × %2$d"
 
 #. translators: %s: name of a channel.
 #: app/js/bricks/moodboard-block.js:243
-#: app/js/bricks/moodboard-selection.js:104
+#: app/js/bricks/moodboard-selection.js:113
 msgid "Remove from %s"
 msgstr "Retirer de %s"
 
@@ -513,39 +513,39 @@ msgstr "Déposer dans « %s »"
 msgid "Drop into the index"
 msgstr "Déposer dans l’index"
 
-#: app/js/bricks/moodboard-grid.js:183
+#: app/js/bricks/moodboard-grid.js:182
 msgid "Loading…"
 msgstr "Chargement…"
 
 #. translators: 1: name of a block, 2: its place, 3: number of blocks.
-#: app/js/bricks/moodboard-grid.js:545
+#: app/js/bricks/moodboard-grid.js:568
 msgid "%1$s picked up, %2$d of %3$d."
 msgstr "%1$s pris, %2$d sur %3$d."
 
 #. translators: 1: place of a block, 2: number of blocks.
-#: app/js/bricks/moodboard-grid.js:565
+#: app/js/bricks/moodboard-grid.js:588
 msgid "%1$d of %2$d."
 msgstr "%1$d sur %2$d."
 
 #. translators: 1: name of a block, 2: its place, 3: number of blocks.
-#: app/js/bricks/moodboard-grid.js:582
+#: app/js/bricks/moodboard-grid.js:605
 msgid "%1$s put down, %2$d of %3$d."
 msgstr "%1$s posé, %2$d sur %3$d."
 
 #. translators: %s: name of a block.
-#: app/js/bricks/moodboard-grid.js:604
+#: app/js/bricks/moodboard-grid.js:627
 msgid "%s put back."
 msgstr "%s remis en place."
 
-#: app/js/bricks/moodboard-grid.js:674
+#: app/js/bricks/moodboard-grid.js:697
 msgid "Nothing found."
 msgstr "Rien trouvé."
 
-#: app/js/bricks/moodboard-grid.js:678
+#: app/js/bricks/moodboard-grid.js:701
 msgid "Nothing yet: drop images here, or add some with +."
 msgstr "Rien pour l’instant : déposez des images ici, ou ajoutez-en avec +."
 
-#: app/js/bricks/moodboard-grid.js:682
+#: app/js/bricks/moodboard-grid.js:705
 msgid "Nothing yet: drop images here, or add a channel with +."
 msgstr ""
 "Rien pour l’instant : déposez des images ici, ou ajoutez un canal avec +."
@@ -558,23 +558,23 @@ msgstr "La note n’a pas pu être enregistrée."
 msgid "The note could not be deleted."
 msgstr "La note n’a pas pu être supprimée."
 
-#: app/js/bricks/moodboard-present.js:51
+#: app/js/bricks/moodboard-present.js:64
 msgid "No block to present."
 msgstr "Aucun bloc à présenter."
 
 #. translators: 1: position of the block, 2: number of blocks.
-#: app/js/bricks/moodboard-present.js:284
+#: app/js/bricks/moodboard-present.js:318
 msgid "%1$d of %2$d"
 msgstr "%1$d sur %2$d"
 
 #. translators: %d: number of blocks selected.
-#: app/js/bricks/moodboard-selection.js:77
+#: app/js/bricks/moodboard-selection.js:86
 msgid "%d block selected"
 msgid_plural "%d blocks selected"
 msgstr[0] "%d bloc sélectionné"
 msgstr[1] "%d blocs sélectionnés"
 
-#: app/js/bricks/moodboard-selection.js:141
+#: app/js/bricks/moodboard-selection.js:150
 msgid "The blocks could not be changed."
 msgstr "Les blocs n’ont pas pu être modifiés."
 
@@ -600,74 +600,74 @@ msgstr "Déplacer %s"
 msgid "Add the channel “%s”"
 msgstr "Ajouter le canal « %s »"
 
-#: app/js/lib/store.js:449
+#: app/js/lib/store.js:452
 msgid "The channels could not load."
 msgstr "Les canaux n’ont pas pu se charger."
 
 #. translators: %s: the search, a word typed wrong taken for the closest word of the blocks.
-#: app/js/lib/store.js:536
+#: app/js/lib/store.js:540
 msgid "Results for “%s”."
 msgstr "Résultats pour « %s »."
 
-#: app/js/lib/store.js:547
+#: app/js/lib/store.js:551
 msgid "The blocks could not load."
 msgstr "Les blocs n’ont pas pu se charger."
 
-#: app/js/lib/store.js:593
+#: app/js/lib/store.js:597
 msgid "The block could not load."
 msgstr "Le bloc n’a pas pu se charger."
 
 #. translators: %d: number of blocks being added.
-#: app/js/lib/store.js:777
+#: app/js/lib/store.js:787
 msgid "Adding %d block…"
 msgid_plural "Adding %d blocks…"
 msgstr[0] "Ajout de %d bloc…"
 msgstr[1] "Ajout de %d blocs…"
 
-#: app/js/lib/store.js:799
+#: app/js/lib/store.js:809
 msgid "A block could not be added."
 msgstr "Un bloc n’a pas pu être ajouté."
 
 #. translators: %d: number of blocks added.
-#: app/js/lib/store.js:820
+#: app/js/lib/store.js:830
 msgid "%d block added."
 msgid_plural "%d blocks added."
 msgstr[0] "%d bloc ajouté."
 msgstr[1] "%d blocs ajoutés."
 
-#: app/js/lib/store.js:935
+#: app/js/lib/store.js:950
 msgid "Block deleted."
 msgstr "Bloc supprimé."
 
-#: app/js/lib/store.js:936
+#: app/js/lib/store.js:951
 msgid "Blocks deleted."
 msgstr "Blocs supprimés."
 
-#: app/js/lib/store.js:972
+#: app/js/lib/store.js:987
 msgid "Deletion undone."
 msgstr "Suppression annulée."
 
-#: app/js/lib/store.js:1012
+#: app/js/lib/store.js:1027
 msgid "The block could not be deleted."
 msgstr "Le bloc n’a pas pu être supprimé."
 
-#: app/js/lib/store.js:1158
+#: app/js/lib/store.js:1178
 msgid "The order could not be kept."
 msgstr "L’ordre n’a pas pu être enregistré."
 
-#: app/js/lib/store.js:1236
+#: app/js/lib/store.js:1256
 msgid "Blocks connected."
 msgstr "Blocs connectés."
 
-#: app/js/lib/store.js:1248
+#: app/js/lib/store.js:1268
 msgid "Blocks removed from the channel."
 msgstr "Blocs retirés du canal."
 
-#: app/js/lib/store.js:1270
+#: app/js/lib/store.js:1290
 msgid "Blocks moved."
 msgstr "Blocs déplacés."
 
-#: app/js/lib/store.js:1293
+#: app/js/lib/store.js:1313
 msgid "The notes could not load."
 msgstr "Les notes n’ont pas pu se charger."
 
