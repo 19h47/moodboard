@@ -26,6 +26,8 @@ const PAGE_VIEWS = [ 'channel', 'media', 'text', 'link' ];
 const TABS = [ 'all', 'channels', 'blocks' ];
 // The name the image of a block takes in a view transition, on its card, then on its page, or the other way.
 const IMAGE_TRANSITION = 'moodboard-image';
+// The pages of the blocks whose image goes from their card to their page: a media, and a link, the image of its page.
+const IMAGE_VIEWS = [ 'media', 'link' ];
 
 const app = new URL( appUrl );
 /**
@@ -126,28 +128,30 @@ export function urlOf( {
 }
 
 /**
- * The image of a media on the view shown: the one of its page, else the one of its card, the first.
+ * The image of a media or of a link on the view shown: the one of its page, else the one of its card, the first; none
+ * for a link without one, or whose page shows its player.
  *
- * @param {Route}  route The view shown.
- * @param {number} id    The media.
+ * @param {Route}          route The view shown.
+ * @param {'media'|'link'} kind  The kind of the block.
+ * @param {number}         id    The block.
  * @return {HTMLImageElement|null} The image.
  */
-function imageOf( route, id ) {
-	if ( 'media' === route.view ) {
+function imageOf( route, kind, id ) {
+	if ( kind === route.view ) {
 		return document.querySelector(
 			'moodboard-view:not([hidden]) [data-part="media"] img:not([hidden])'
 		);
 	}
 
 	return document.querySelector(
-		`moodboard-view:not([hidden]) li[data-id="media-${ id }"] img`
+		`moodboard-view:not([hidden]) li[data-id="${ kind }-${ id }"] img:not([hidden])`
 	);
 }
 
 /**
  * Shows the destination of `event`, in a view transition when the browser does not show one of its own, as when a
- * page is swiped back on a phone, and no modal dialog is open over it: the image of the media opened or left goes from
- * its card to its page, or back, under the name it takes for the transition only.
+ * page is swiped back on a phone, and no modal dialog is open over it: the image of the media or the link opened or left
+ * goes from its card to its page, or back, under the name it takes for the transition only.
  *
  * @param {NavigateEvent}       event The navigation.
  * @param {Route}               from  The view left.
@@ -164,7 +168,11 @@ async function transition( event, from, show ) {
 	}
 
 	const to = routeOf( event.destination.url );
-	const id = [ to, from ].find( ( route ) => 'media' === route.view )?.id;
+	const page = [ to, from ].find( ( route ) =>
+		IMAGE_VIEWS.includes( route.view )
+	);
+	const kind = /** @type {'media'|'link'|undefined} */ ( page?.view );
+	const id = page?.id;
 	/** @type {HTMLImageElement[]} */
 	const images = [];
 	/** @param {HTMLImageElement|null} $image An image, or none. */
@@ -179,12 +187,12 @@ async function transition( event, from, show ) {
 			.splice( 0 )
 			.forEach( ( $image ) => ( $image.style.viewTransitionName = '' ) );
 
-	name( id ? imageOf( from, id ) : null );
+	name( id ? imageOf( from, kind, id ) : null );
 
 	const viewTransition = document.startViewTransition( async () => {
 		unname();
 		await show();
-		name( id ? imageOf( to, id ) : null );
+		name( id ? imageOf( to, kind, id ) : null );
 	} );
 
 	viewTransition.finished.finally( unname );
