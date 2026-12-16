@@ -13,6 +13,7 @@ namespace Moodboard;
 
 use stdClass;
 use WP_Error;
+use WP_Post;
 use WP_REST_Request;
 use WP_Term;
 
@@ -144,33 +145,58 @@ class Channels {
 	}
 
 	/**
-	 * The latest images of a channel and of its sub-channels, at their medium large size, sharp on a card two a row, up to
-	 * COVERS. The images come with their meta, which holds their sizes, in a query for them all, rather than one for
-	 * each.
+	 * The latest images of a channel and of its sub-channels, its media and the images of its links, at their medium large
+	 * size, sharp on a card two a row, up to COVERS. The images come with their meta, which holds their sizes, in a query
+	 * for them all, rather than one for each.
 	 *
 	 * @param int $term_id Term ID of the channel.
 	 * @return list<array{url:string,width:int,height:int}>
 	 */
 	public static function get_covers( int $term_id ): array {
-		$images = get_posts(
+		$in_channel = array(
+			array(
+				'taxonomy' => self::TAXONOMY,
+				'terms'    => $term_id,
+			),
+		);
+		$media      = get_posts(
 			array(
 				'post_type'              => 'attachment',
 				'post_status'            => 'inherit',
 				'post_mime_type'         => 'image',
 				'numberposts'            => self::COVERS,
 				'update_post_term_cache' => false,
-				'tax_query'              => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- The images of a channel.
+				'tax_query'              => $in_channel, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- The images of a channel.
+			)
+		);
+		$links      = get_posts(
+			array(
+				'post_type'              => Posts::LINK,
+				'post_status'            => 'private',
+				'numberposts'            => self::COVERS,
+				'update_post_term_cache' => false,
+				'tax_query'              => $in_channel, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- The links of a channel.
+				'meta_query'             => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Those with an image.
 					array(
-						'taxonomy' => self::TAXONOMY,
-						'terms'    => $term_id,
+						'key'     => '_thumbnail_id',
+						'compare' => 'EXISTS',
 					),
 				),
 			)
 		);
+
+		// The images of the links, with their meta, in a query for them all.
+		_prime_post_caches( array_map( fn( WP_Post $link ) => (int) get_post_thumbnail_id( $link ), $links ) );
+
+		$latest = array_merge( $media, $links );
+
+		usort( $latest, fn( WP_Post $a, WP_Post $b ) => strcmp( $b->post_date_gmt, $a->post_date_gmt ) );
+
 		$covers = array();
 
-		foreach ( $images as $image_post ) {
-			$image = wp_get_attachment_image_src( $image_post->ID, 'medium_large' );
+		foreach ( array_slice( $latest, 0, self::COVERS ) as $post ) {
+			$image_id = 'attachment' === $post->post_type ? $post->ID : (int) get_post_thumbnail_id( $post );
+			$image    = wp_get_attachment_image_src( $image_id, 'medium_large' );
 
 			if ( $image ) {
 				$covers[] = array(
