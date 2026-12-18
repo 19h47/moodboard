@@ -5,7 +5,7 @@ Donate link: https://www.19h47.fr
 Tags: moodboard, media, collections, images, curation
 Requires at least: 7.1
 Tested up to: 7.1
-Stable tag: 0.6.1
+Stable tag: 0.7.0
 Requires PHP: 8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -69,6 +69,11 @@ The application password stays in the shortcut once added, never in its file: re
 Its sub-channels go to its parent, as do the blocks in no other channel. Without a parent, they stay in the index, as every block.
 
 == Changelog ==
+
+= 0.7.0 =
+
+* A search finds a block by the synonyms of its words too, in French or in English: brun finds marron, leather finds cuir. A word finds the kinds of what it says, such as the shades of a color, marron finds chocolat, but not the other way round; a word in the plural finds its singular, and a word excluded excludes its synonyms.
+* Changed: a word of synonyms in no block is no longer taken for the closest word of the blocks: its synonyms are searched.
 
 = 0.6.1 =
 
