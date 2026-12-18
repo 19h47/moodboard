@@ -171,4 +171,42 @@ class Test_Search extends TestCase {
 
 		$this->assertNull( $this->corrected( 'zepelin' ) );
 	}
+
+	/**
+	 * A search finds a block by a word that says the same as one of its words, in French or in English, or by a word of
+	 * which one of its words says a kind, but not the other way round; each word, or one of its synonyms, still in it,
+	 * and a word excluded excludes its synonyms too.
+	 *
+	 * @return void
+	 */
+	public function test_a_search_finds_a_block_by_a_synonym(): void {
+		$skirt  = $this->add_image( 'image', 'Mini-jupe en cuir marron, sur un parking.' );
+		$trench = $this->add_image( 'image', 'Long trench en cuir chocolat.' );
+		$chair  = $this->add_image( 'image', 'Chaise en bois noir.' );
+
+		$this->assertSame( array( $skirt ), $this->found( 'brun parking' ) );
+		$this->assertSame( array( $skirt ), $this->found( 'skirt' ) );
+		$this->assertSame( array( $skirt ), $this->found( 'jupes' ) );
+		$this->assertEqualsCanonicalizing( array( $skirt, $trench ), $this->found( 'leather' ) );
+		$this->assertEqualsCanonicalizing( array( $skirt, $trench ), $this->found( 'brown' ) );
+		$this->assertSame( array( $trench ), $this->found( 'manteau' ) );
+		$this->assertSame( array( $trench ), $this->found( 'chocolat' ) );
+		$this->assertSame( array(), $this->found( 'cuir -brown' ) );
+		$this->assertSame( array( $chair ), $this->found( 'wood -leather' ) );
+		$this->assertSame( array(), $this->found( 'skirt zeppelin' ) );
+	}
+
+	/**
+	 * A word of synonyms in no block is not taken for the closest word of the blocks: its synonyms are searched.
+	 *
+	 * @return void
+	 */
+	public function test_a_word_of_synonyms_stays(): void {
+		$concrete = $this->add_image( 'image', 'Béton brut, sous la pluie.' );
+		$skirt    = $this->add_image( 'image', 'Jupe marron.' );
+
+		$this->assertNull( $this->corrected( 'brun' ) );
+		$this->assertSame( array( $skirt ), $this->found( 'brun' ) );
+		$this->assertSame( array( $concrete ), $this->found( 'concrete' ) );
+	}
 }

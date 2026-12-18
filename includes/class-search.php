@@ -172,9 +172,10 @@ class Search {
 	}
 
 	/**
-	 * Find a block by its meta too, as asked: each word of the search is in its title, its text or its description, who
-	 * made it, or the alternative text of an image. Core searches each word apart, in a clause of its own, which the
-	 * clause of its title begins: the meta join it, with the same pattern, LIKE or NOT LIKE for a word excluded.
+	 * Find a block by its meta too, as asked: each word of the search, or one of its synonyms, is in its title, its text
+	 * or its description, who made it, or the alternative text of an image. Core searches each word apart, in a clause of
+	 * its own, which the clause of its title begins: the meta join it, with the same pattern, LIKE or NOT LIKE for a word
+	 * excluded, and the synonyms of the word before it, each in the same columns, which a word excluded excludes too.
 	 *
 	 * @param string   $search SQL of the search, which starts with AND.
 	 * @param WP_Query $query  Query.
@@ -187,29 +188,62 @@ class Search {
 			return $search;
 		}
 
-		$meta  = $wpdb->prepare(
+		$meta     = $wpdb->prepare(
 			"EXISTS ( SELECT 1 FROM {$wpdb->postmeta} WHERE {$wpdb->postmeta}.post_id = {$wpdb->posts}.ID AND {$wpdb->postmeta}.meta_key IN ( %s, %s ) AND {$wpdb->postmeta}.meta_value LIKE",
 			Meta::BY,
 			self::ALT
 		);
-		$title = '/\(' . preg_quote( "{$wpdb->posts}.post_title", '/' ) . " (NOT LIKE|LIKE) ('(?:[^'\\\\]|\\\\.)*')\\)/";
+		$title    = '/\(' . preg_quote( "{$wpdb->posts}.post_title", '/' ) . " (NOT LIKE|LIKE) ('(?:[^'\\\\]|\\\\.)*')\\)/";
+		$synonyms = $this->synonyms( $query );
+		$posts    = $wpdb->posts;
 
 		return (string) preg_replace_callback(
 			$title,
-			static function ( array $matches ) use ( $meta ): string {
+			static function ( array $matches ) use ( $meta, $synonyms, $posts ): string {
 				[ $clause, $operator, $pattern ] = $matches;
 
-				return 'LIKE' === $operator
-					? "($meta $pattern )) OR $clause"
-					: "(NOT $meta $pattern )) AND $clause";
+				$excluded = 'NOT LIKE' === $operator;
+				$found    = array_map(
+					static fn( string $synonym ): string => $excluded
+						? "(NOT $meta $synonym )) AND ($posts.post_title NOT LIKE $synonym) AND ($posts.post_excerpt NOT LIKE $synonym) AND ($posts.post_content NOT LIKE $synonym) AND "
+						: "($meta $synonym )) OR ($posts.post_title LIKE $synonym) OR ($posts.post_excerpt LIKE $synonym) OR ($posts.post_content LIKE $synonym) OR ",
+					$synonyms[ $pattern ] ?? array()
+				);
+				$word     = $excluded ? "(NOT $meta $pattern )) AND $clause" : "($meta $pattern )) OR $clause";
+
+				return implode( '', $found ) . $word;
 			},
 			$search
 		);
 	}
 
 	/**
+	 * The patterns of the synonyms of each word of a search, by the pattern core wrote for the word, as it writes them:
+	 * a part of a column, or a whole one for an exact search. A word excluded is one after its prefix, that of core.
+	 *
+	 * @param WP_Query $query Query.
+	 * @return array<string,string[]>
+	 */
+	private function synonyms( WP_Query $query ): array {
+		global $wpdb;
+
+		$wildcard = $query->get( 'exact' ) ? '' : '%';
+		$like     = static fn( string $word ): string => (string) $wpdb->prepare( '%s', $wildcard . $wpdb->esc_like( $word ) . $wildcard );
+		$synonyms = array();
+
+		foreach ( (array) $query->get( 'search_terms' ) as $term ) {
+			$word = str_starts_with( (string) $term, '-' ) ? substr( (string) $term, 1 ) : (string) $term;
+
+			$synonyms[ $like( $word ) ] = array_map( $like, Synonyms::of( $word ) );
+		}
+
+		return $synonyms;
+	}
+
+	/**
 	 * A search, each word that is in no block of the curator taken for the closest word of their blocks, if one is close
-	 * enough: a letter apart for a word of four, two for a longer one. A word excluded, quoted or shorter stays.
+	 * enough: a letter apart for a word of four, two for a longer one. A word excluded, quoted or shorter stays, as does a
+	 * word of synonyms, which they find.
 	 *
 	 * @param string $search The search.
 	 * @return string The search, corrected.
@@ -221,7 +255,7 @@ class Search {
 		foreach ( $parts as $index => $part ) {
 			$part = (string) $part;
 
-			if ( ! preg_match( '/^[\p{L}\p{N}]+$/u', $part ) || mb_strlen( $part ) < self::SHORTEST ) {
+			if ( ! preg_match( '/^[\p{L}\p{N}]+$/u', $part ) || mb_strlen( $part ) < self::SHORTEST || array() !== Synonyms::of( $part ) ) {
 				continue;
 			}
 
