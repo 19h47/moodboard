@@ -5,7 +5,7 @@
  * Copy this file into an app, with the revision of the gist it comes from in this comment,
  * and add the app's own styles after it. An update is a new copy, app by app.
  *
- * From https://gist.github.com/19h47/27df983fac74beb8d3e0a30688654498, revision abd5ff5.
+ * From https://gist.github.com/19h47/27df983fac74beb8d3e0a30688654498, revision 9b5ba0d.
  *
  * A golden-ratio scale (φ), colors with light-dark() and color-mix(). Every size is on the scale: its steps for space,
  * --app-space-xs to --app-space-xl, half steps (√φ) between them for text, --app-text-s to --app-text-3xl, a step and a
@@ -238,18 +238,26 @@
   }
 
   /*
-   * A field of one line, the search or .app-field on any other, such as a number: as high as a control, its text
-   * centered in it, and its text on each side
+   * A field of one line, the search or .app-field on any other, such as a number or a select: as high as a control, its
+   * text centered in it, and its text on each side; a select ends with its chevron after that space
    */
   .app-search input[type="search"],
   .app-field {
+    --app-select-padding-inline: 1em;
+
     block-size: var(--app-control-size);
-    padding: 0 1em;
+    padding-block: 0;
+    padding-inline-start: 1em;
     border-radius: var(--app-radius-m);
     border: 1px solid var(--app-line-soft);
-    background: transparent;
+    background-color: transparent;
     color: inherit;
     font: inherit;
+  }
+
+  .app-search input[type="search"],
+  .app-field:not(select) {
+    padding-inline-end: 1em;
   }
 
   .app-search input[type="search"]::placeholder,
