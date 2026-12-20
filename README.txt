@@ -5,7 +5,7 @@ Donate link: https://www.19h47.fr
 Tags: moodboard, media, collections, images, curation
 Requires at least: 7.1
 Tested up to: 7.1
-Stable tag: 0.8.1
+Stable tag: 0.9.0
 Requires PHP: 8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -70,6 +70,10 @@ The application password stays in the shortcut once added, never in its file: re
 Its sub-channels go to its parent, as do the blocks in no other channel. Without a parent, they stay in the index, as every block.
 
 == Changelog ==
+
+= 0.9.0 =
+
+* The page of a block has a tab of the blocks like it, Similar: by what they say, their words and their synonyms, the rarest the most, by their channels, the smallest the most, by who made them, and by the colors of their images, read as an image is added, and the first time they are asked for of an image added before.
 
 = 0.8.1 =
 
