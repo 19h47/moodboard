@@ -54,6 +54,8 @@ class Plugin {
 		new Channels()->hooks();
 		new Meta()->hooks();
 		new Search()->hooks();
+		new Colors()->hooks();
+		new Similar()->hooks();
 		new Media()->hooks();
 		new Page()->hooks();
 		new Login()->hooks();

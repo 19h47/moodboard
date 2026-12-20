@@ -33,6 +33,7 @@ import * as api from 'moodboard-app/api';
  * @property {boolean}                                                         adding      Whether blocks are being added.
  * @property {string}                                                          shared      What another app shared to add, until the dialog that adds shows it.
  * @property {Object<string, {loaded: boolean, error: string, items: Note[]}>} notes       The notes loaded, by the key of their block.
+ * @property {Object<string, List>}                                            similar     The blocks like a block, the most alike first, by the key of the block.
  * @property {boolean}                                                         selecting   Whether the cards of the blocks are selected rather than opened.
  * @property {string[]}                                                        selection   The keys of the blocks selected.
  * @property {boolean}                                                         arranging   Whether the blocks of the channel shown are put in order rather than opened.
@@ -318,6 +319,7 @@ class MoodboardStore extends Store {
 			adding: false,
 			shared: '',
 			notes: {},
+			similar: {},
 			selecting: false,
 			selection: [],
 			arranging: false,
@@ -1314,6 +1316,63 @@ class MoodboardStore extends Store {
 					),
 					items: this.get().notes[ block.key ]?.items ?? [],
 				} );
+			}
+		}
+	}
+
+	/**
+	 * Loads the blocks like a block, kept with the other blocks loaded. The block shown changes: the request of the one
+	 * before stops.
+	 *
+	 * @param {Block} block The block.
+	 */
+	async loadSimilar( block ) {
+		try {
+			const found = await api.fetchSimilar(
+				block,
+				this.get().blocks,
+				this.#signal( 'similar' )
+			);
+
+			this.set( ( state ) => ( {
+				...state,
+				blocks: {
+					...state.blocks,
+					...Object.fromEntries(
+						found.map( ( similar ) => [
+							similar.key,
+							sameBlock( state.blocks[ similar.key ], similar ),
+						] )
+					),
+				},
+				similar: {
+					...state.similar,
+					[ block.key ]: {
+						loaded: true,
+						error: '',
+						keys: found.map( ( similar ) => similar.key ),
+					},
+				},
+			} ) );
+		} catch ( error ) {
+			if ( 'AbortError' !== error?.name ) {
+				this.set( ( state ) => ( {
+					...state,
+					similar: {
+						...state.similar,
+						[ block.key ]: {
+							loaded: true,
+							error: api.errorMessage(
+								error,
+								__(
+									'The similar blocks could not load.',
+									'moodboard'
+								)
+							),
+							keys: state.similar[ block.key ]?.keys ?? [],
+						},
+					},
+				} ) );
 			}
 		}
 	}

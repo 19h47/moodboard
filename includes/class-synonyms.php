@@ -198,6 +198,13 @@ class Synonyms {
 	private static ?array $found = null;
 
 	/**
+	 * What each word of synonyms says, by its letters without accents.
+	 *
+	 * @var array<string,list<string>>|null
+	 */
+	private static ?array $meanings = null;
+
+	/**
 	 * The words a word of a search finds too, but itself: those that say the same, the kinds of what it says and those
 	 * that say the same as them. A word in the plural finds those of its singular. None for a word of no synonym.
 	 *
@@ -212,6 +219,51 @@ class Synonyms {
 		$words = $found[ $letters ] ?? $found[ $single ] ?? array();
 
 		return array_values( array_filter( $words, static fn( string $other ): bool => self::letters( $other ) !== $letters ) );
+	}
+
+	/**
+	 * What a word says, as the words of two blocks are compared: the first of the words that say the same, then that of
+	 * what it is a kind of; singular, in lowercase, without accents. The word itself, so, for a word of no synonym.
+	 *
+	 * @param string $word The word.
+	 * @return list<string>
+	 */
+	public static function meanings( string $word ): array {
+		$meanings = self::$meanings ??= self::meanings_of_all();
+		$letters  = self::letters( $word );
+		$single   = (string) preg_replace( '/(?<=\p{L}{3})[sx]$/u', '', $letters );
+
+		return $meanings[ $letters ] ?? $meanings[ $single ] ?? array( $single );
+	}
+
+	/**
+	 * What each word of synonyms says, by its letters without accents: the first of the words that say the same, then
+	 * that of what it is a kind of.
+	 *
+	 * @return array<string,list<string>>
+	 */
+	private static function meanings_of_all(): array {
+		$first = array();
+
+		foreach ( self::SAME as $words ) {
+			foreach ( $words as $word ) {
+				$first[ self::letters( $word ) ] = self::letters( $words[0] );
+			}
+		}
+
+		$meanings = array_map( static fn( string $meaning ): array => array( $meaning ), $first );
+
+		foreach ( self::KINDS as $whole => $kinds ) {
+			$whole = $first[ self::letters( (string) $whole ) ] ?? self::letters( (string) $whole );
+
+			foreach ( $kinds as $kind ) {
+				$letters = self::letters( $kind );
+
+				$meanings[ $letters ] = array_values( array_unique( array( ...( $meanings[ $letters ] ?? array( $letters ) ), $whole ) ) );
+			}
+		}
+
+		return $meanings;
 	}
 
 	/**
