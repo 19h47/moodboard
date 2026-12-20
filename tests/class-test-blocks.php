@@ -156,7 +156,8 @@ class Test_Blocks extends TestCase {
 
 	/**
 	 * A link to a post of Tumblr, whose provider embeds it and gives no image, takes the title and the image of its page,
-	 * at the largest size the page holds; what the page says of the post, its notes counted, is left out.
+	 * at the largest size the page holds; what the page says of the post, its notes counted, is left out, and its title
+	 * leaves out the account it is on.
 	 *
 	 * @return void
 	 */
@@ -200,7 +201,7 @@ class Test_Blocks extends TestCase {
 
 		$link = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'meta' => array( 'moodboard_source' => $url ) ) )->get_data();
 
-		$this->assertSame( 'Matte painting by Matthew Yuricich – @moodboard on Tumblr', $link['title']['raw'] );
+		$this->assertSame( 'Matte painting by Matthew Yuricich', $link['title']['raw'] );
 		$this->assertSame( '', $link['content']['raw'] );
 		$this->assertSame( 'DXNT-TRIP', $link['meta']['moodboard_by'] );
 		$this->assertSame( 'image/png', get_post_mime_type( $link['featured_media'] ) );
@@ -459,5 +460,31 @@ class Test_Blocks extends TestCase {
 		$this->assertSame( 'Veste en cuir noir.', get_post_meta( $image, '_wp_attachment_image_alt', true ) );
 		$this->assertSame( '', $this->request( 'GET', "/wp/v2/moodboard-links/$bare" )->get_data()['alt_text'] );
 		$this->assertSame( 400, $this->request( 'POST', "/wp/v2/moodboard-links/$bare", array( 'alt_text' => 'Rien.' ) )->get_status() );
+	}
+
+	/**
+	 * A link to a post of Tumblr without a caption, whose page says only when it was posted, is named after its URL.
+	 *
+	 * @return void
+	 */
+	public function test_a_link_to_a_post_of_tumblr_without_a_caption_is_named_after_its_url(): void {
+		$url = 'https://www.tumblr.com/haverst/1';
+
+		add_filter(
+			'pre_http_request',
+			function ( $response, array $args, string $asked ) use ( $url ) {
+				if ( str_starts_with( $asked, 'https://www.tumblr.com/oembed' ) ) {
+					return self::answer( 'application/json', (string) wp_json_encode( array( 'type' => 'rich' ) ) );
+				}
+
+				return $url === $asked ? self::answer( 'text/html', '<title>Image posted on Dec 17, 2026 – @haverst on Tumblr</title>' ) : $response;
+			},
+			10,
+			3
+		);
+
+		$link = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'meta' => array( 'moodboard_source' => $url ) ) )->get_data();
+
+		$this->assertSame( $url, $link['title']['raw'] );
 	}
 }
