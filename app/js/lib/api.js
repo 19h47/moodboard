@@ -513,6 +513,54 @@ export async function fetchBlock( kind, id, signal ) {
 }
 
 /**
+ * The blocks like a block, the most alike first: by what they say, their channels, who made them and the colors of
+ * their images, as the server weighs them. Those loaded are taken as they are, the others loaded, a request a kind.
+ *
+ * @param {Block}                 block  The block.
+ * @param {Object<string, Block>} loaded The blocks loaded, by key.
+ * @param {AbortSignal}           signal Stops it.
+ * @return {Promise<Block[]>} The blocks like it.
+ */
+export async function fetchSimilar( block, loaded, signal ) {
+	/** @type {{kind: Block['kind'], id: number}[]} */
+	const found = await apiFetch( {
+		path: `/moodboard/v1/similar/${ block.kind }/${ block.id }`,
+		signal,
+	} );
+	const keyOf = ( /** @type {{kind: string, id: number}} */ { kind, id } ) =>
+		`${ kind }-${ id }`;
+	const missing = found.filter( ( item ) => ! loaded[ keyOf( item ) ] );
+	const kinds = [ ...new Set( missing.map( ( { kind } ) => kind ) ) ];
+	const lists = await Promise.all(
+		kinds.map( async ( kind ) => {
+			const { items } = await fetchAll(
+				routeOf( kind ),
+				{
+					...argsOf( kind ),
+					include: missing
+						.filter( ( item ) => kind === item.kind )
+						.map( ( { id } ) => id )
+						.join( ',' ),
+					...( 'media' === kind ? { moodboard_block: 1 } : {} ),
+				},
+				signal
+			);
+
+			return items.map( KINDS[ kind ].to );
+		} )
+	);
+	const fetched = new Map(
+		lists.flat().map( ( similar ) => [ similar.key, similar ] )
+	);
+
+	return found
+		.map(
+			( item ) => loaded[ keyOf( item ) ] ?? fetched.get( keyOf( item ) )
+		)
+		.filter( Boolean );
+}
+
+/**
  * Adds a channel, under another or none.
  *
  * @param {{name: string, description: string, parent: number}} fields Its name, its description and its parent.

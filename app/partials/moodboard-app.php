@@ -170,6 +170,7 @@ $moodboard_tabs = array(
 								<div role="tablist" aria-label="<?php esc_attr_e( 'About the block', 'moodboard' ); ?>">
 									<button type="button" role="tab" id="moodboard-block-tab-channels" aria-controls="moodboard-block-channels" aria-selected="true"><?php esc_html_e( 'Channels', 'moodboard' ); ?> <span class="moodboard-tab-set__count" data-field="channels-count"></span></button>
 									<button type="button" role="tab" id="moodboard-block-tab-notes" aria-controls="moodboard-block-notes" aria-selected="false" tabindex="-1"><?php esc_html_e( 'Notes', 'moodboard' ); ?> <span class="moodboard-tab-set__count" data-field="notes-count"></span></button>
+									<button type="button" role="tab" id="moodboard-block-tab-similar" aria-controls="moodboard-block-similar" aria-selected="false" tabindex="-1"><?php echo esc_html_x( 'Similar', 'blocks', 'moodboard' ); ?></button>
 								</div>
 								<div role="tabpanel" id="moodboard-block-channels" aria-labelledby="moodboard-block-tab-channels">
 									<ul class="moodboard-block__channels" data-list="channels"></ul>
@@ -179,6 +180,12 @@ $moodboard_tabs = array(
 									<moodboard-notes>
 										<?php Markup::render_component( 'notes' ); ?>
 									</moodboard-notes>
+								</div>
+								<div role="tabpanel" id="moodboard-block-similar" aria-labelledby="moodboard-block-tab-similar" hidden>
+									<moodboard-similar>
+										<p class="app-status" data-field="status" role="status"></p>
+										<ul class="moodboard-grid moodboard-similar" data-list="similar"></ul>
+									</moodboard-similar>
 								</div>
 							</tab-set>
 						</div>

@@ -150,4 +150,10 @@
 	.moodboard-block__channel:is(:hover, :focus-visible) > [data-field="name"] {
 		text-decoration: underline;
 	}
+
+	/* The blocks like it, three a row whatever the size of the cards of the grid, closer than there */
+	.moodboard-similar {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--app-space-m) var(--app-space-s);
+	}
 }
