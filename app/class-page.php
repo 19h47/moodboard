@@ -74,7 +74,7 @@ class Page {
 	 *
 	 * @var string
 	 */
-	public const string LINK_FIELDS = 'id,date,title,content,moodboard-channels,meta,moodboard_image';
+	public const string LINK_FIELDS = 'id,date,title,content,moodboard-channels,meta,moodboard_image,alt_text';
 
 	/**
 	 * Most items a page of the REST API gives: the app asks for them all, page after page.

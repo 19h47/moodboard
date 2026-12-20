@@ -19,7 +19,7 @@ use WP_REST_Request;
 
 /**
  * Finds the blocks of the REST API by each word of a search: in their title, their text or their description, who made
- * them, or the alternative text of an image. A word typed wrong, found in no block of the curator, is taken for the
+ * them, or the alternative text of an image, a link by the one of its image. A word typed wrong, found in no block of the curator, is taken for the
  * closest word of their blocks, which the header X-Moodboard-Search says: the words of the blocks of another curator
  * are never one.
  *
@@ -45,18 +45,18 @@ class Search {
 	private const string META = 'moodboard_search_meta';
 
 	/**
-	 * Meta of an image holding its alternative text, as core keeps it.
-	 *
-	 * @var string
-	 */
-	private const string ALT = '_wp_attachment_image_alt';
-
-	/**
 	 * Meta of a media holding the path of its file, which core searches too.
 	 *
 	 * @var string
 	 */
 	private const string FILE = '_wp_attached_file';
+
+	/**
+	 * Meta of a link holding the ID of its image, its featured image, whose alternative text finds it.
+	 *
+	 * @var string
+	 */
+	private const string IMAGE = '_thumbnail_id';
 
 	/**
 	 * Fewest letters of a word a search corrects: a shorter one is too close to too many.
@@ -122,7 +122,7 @@ class Search {
 	 * @return void
 	 */
 	public function forget_words_of_meta( int|array $meta_ids, int $object_id, string $meta_key ): void {
-		if ( in_array( $meta_key, array( Meta::BY, self::ALT, self::FILE, Meta::BLOCK ), true ) ) {
+		if ( in_array( $meta_key, array( Meta::BY, Posts::ALT, self::FILE, Meta::BLOCK ), true ) ) {
 			delete_transient( self::WORDS . get_post_field( 'post_author', $object_id ) );
 		}
 	}
@@ -173,7 +173,7 @@ class Search {
 
 	/**
 	 * Find a block by its meta too, as asked: each word of the search, or one of its synonyms, is in its title, its text
-	 * or its description, who made it, or the alternative text of an image. Core searches each word apart, in a clause of
+	 * or its description, who made it, or the alternative text of an image, a link the one of its image. Core searches each word apart, in a clause of
 	 * its own, which the clause of its title begins: the meta join it, with the same pattern, LIKE or NOT LIKE for a word
 	 * excluded, and the synonyms of the word before it, each in the same columns, which a word excluded excludes too.
 	 *
@@ -189,9 +189,11 @@ class Search {
 		}
 
 		$meta     = $wpdb->prepare(
-			"EXISTS ( SELECT 1 FROM {$wpdb->postmeta} WHERE {$wpdb->postmeta}.post_id = {$wpdb->posts}.ID AND {$wpdb->postmeta}.meta_key IN ( %s, %s ) AND {$wpdb->postmeta}.meta_value LIKE",
+			"EXISTS ( SELECT 1 FROM {$wpdb->postmeta} WHERE ( ( {$wpdb->postmeta}.post_id = {$wpdb->posts}.ID AND {$wpdb->postmeta}.meta_key IN ( %s, %s ) ) OR ( {$wpdb->postmeta}.meta_key = %s AND {$wpdb->postmeta}.post_id IN ( SELECT image.meta_value FROM {$wpdb->postmeta} image WHERE image.post_id = {$wpdb->posts}.ID AND image.meta_key = %s ) ) ) AND {$wpdb->postmeta}.meta_value LIKE",
 			Meta::BY,
-			self::ALT
+			Posts::ALT,
+			Posts::ALT,
+			self::IMAGE
 		);
 		$title    = '/\(' . preg_quote( "{$wpdb->posts}.post_title", '/' ) . " (NOT LIKE|LIKE) ('(?:[^'\\\\]|\\\\.)*')\\)/";
 		$synonyms = $this->synonyms( $query );
@@ -303,7 +305,7 @@ class Search {
 	/**
 	 * The words of the blocks of the current curator, by their letters without accents, as written the first time, with
 	 * how many times they are: their title, their caption, their text or their description, who made them, the
-	 * alternative text and the file of an image. Kept until one of their blocks changes.
+	 * alternative text and the file of an image, the alternative text of the image of a link. Kept until one of their blocks changes.
 	 *
 	 * @return array<string,array{word:string,count:int}>
 	 */
@@ -319,14 +321,16 @@ class Search {
 
 		$texts = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				"SELECT CONCAT_WS( ' ', p.post_title, p.post_excerpt, p.post_content, ( SELECT GROUP_CONCAT( m.meta_value SEPARATOR ' ' ) FROM {$wpdb->postmeta} m WHERE m.post_id = p.ID AND m.meta_key IN ( %s, %s, %s ) ) )
+				"SELECT CONCAT_WS( ' ', p.post_title, p.post_excerpt, p.post_content, ( SELECT GROUP_CONCAT( m.meta_value SEPARATOR ' ' ) FROM {$wpdb->postmeta} m WHERE ( m.post_id = p.ID AND m.meta_key IN ( %s, %s, %s ) ) OR ( m.meta_key = %s AND m.post_id IN ( SELECT i.meta_value FROM {$wpdb->postmeta} i WHERE i.post_id = p.ID AND i.meta_key = %s ) ) ) )
 				FROM {$wpdb->posts} p
 				WHERE p.post_author = %d
 				AND p.post_status NOT IN ( 'trash', 'auto-draft' )
 				AND ( p.post_type IN ( %s, %s ) OR ( p.post_type = 'attachment' AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} b WHERE b.post_id = p.ID AND b.meta_key = %s AND b.meta_value = '1' ) ) )",
 				Meta::BY,
-				self::ALT,
+				Posts::ALT,
 				self::FILE,
+				Posts::ALT,
+				self::IMAGE,
 				get_current_user_id(),
 				Posts::TEXT,
 				Posts::LINK,

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Moodboard 0.7.0\n"
+"Project-Id-Version: Moodboard 0.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moodboard\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T14:42:24+00:00\n"
+"POT-Creation-Date: 2026-12-20T10:00:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moodboard\n"
@@ -383,32 +383,40 @@ msgstr ""
 msgid "Whether the media is a block of the moodboard of its author."
 msgstr ""
 
-#: includes/class-posts.php:86
+#: includes/class-posts.php:96
 msgctxt "moodboard texts general name"
 msgid "Texts"
 msgstr ""
 
-#: includes/class-posts.php:87
+#: includes/class-posts.php:97
 msgctxt "moodboard texts singular name"
 msgid "Text"
 msgstr ""
 
-#: includes/class-posts.php:90
+#: includes/class-posts.php:100
 msgctxt "moodboard links general name"
 msgid "Links"
 msgstr ""
 
-#: includes/class-posts.php:91
+#: includes/class-posts.php:101
 msgctxt "moodboard links singular name"
 msgid "Link"
 msgstr ""
 
-#: includes/class-posts.php:149
+#: includes/class-posts.php:159
 msgid "The player of the URL of the link, as core embeds it, empty for none."
 msgstr ""
 
-#: includes/class-posts.php:184
+#: includes/class-posts.php:194
 msgid "The image of the page of the link, with its sizes, null for none."
+msgstr ""
+
+#: includes/class-posts.php:236
+msgid "The alternative text of the image of the link."
+msgstr ""
+
+#: includes/class-posts.php:256
+msgid "A link without an image has no alternative text."
 msgstr ""
 
 #: includes/class-roles.php:152
@@ -430,7 +438,7 @@ msgstr ""
 msgid "Add to the index"
 msgstr ""
 
-#: app/js/bricks/moodboard-block-form.js:83
+#: app/js/bricks/moodboard-block-form.js:84
 msgid "The block could not be saved."
 msgstr ""
 

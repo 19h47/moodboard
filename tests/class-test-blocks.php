@@ -434,4 +434,30 @@ class Test_Blocks extends TestCase {
 		$this->assertSame( 200, $this->request( 'DELETE', "/wp/v2/moodboard-links/$link", array( 'force' => true ) )->get_status() );
 		$this->assertNull( get_post( $image ) );
 	}
+
+	/**
+	 * A link takes the alternative text the curator writes of its image, kept in its image; a link without an image
+	 * takes none.
+	 *
+	 * @return void
+	 */
+	public function test_a_link_takes_the_alternative_text_of_its_image(): void {
+		$link  = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'title' => 'Une page' ) )->get_data()['id'];
+		$bare  = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'title' => 'Une autre page' ) )->get_data()['id'];
+		$image = self::factory()->attachment->create(
+			array(
+				'post_author' => get_current_user_id(),
+				'post_parent' => $link,
+			)
+		);
+
+		update_post_meta( $link, '_thumbnail_id', $image );
+
+		$written = $this->request( 'POST', "/wp/v2/moodboard-links/$link", array( 'alt_text' => 'Veste en cuir noir.' ) );
+
+		$this->assertSame( 'Veste en cuir noir.', $written->get_data()['alt_text'] );
+		$this->assertSame( 'Veste en cuir noir.', get_post_meta( $image, '_wp_attachment_image_alt', true ) );
+		$this->assertSame( '', $this->request( 'GET', "/wp/v2/moodboard-links/$bare" )->get_data()['alt_text'] );
+		$this->assertSame( 400, $this->request( 'POST', "/wp/v2/moodboard-links/$bare", array( 'alt_text' => 'Rien.' ) )->get_status() );
+	}
 }
