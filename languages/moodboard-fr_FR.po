@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moodboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moodboard\n"
-"POT-Creation-Date: 2026-12-16T16:01:39+00:00\n"
+"POT-Creation-Date: 2026-12-20T10:00:05+00:00\n"
 "PO-Revision-Date: 2026-11-16T09:11:30+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -381,33 +381,41 @@ msgstr "Qui a fait le bloc, comme un artiste, un photographe ou un compte."
 msgid "Whether the media is a block of the moodboard of its author."
 msgstr "Si le média est un bloc du moodboard de son auteur."
 
-#: includes/class-posts.php:86
+#: includes/class-posts.php:96
 msgctxt "moodboard texts general name"
 msgid "Texts"
 msgstr "Textes"
 
-#: includes/class-posts.php:87
+#: includes/class-posts.php:97
 msgctxt "moodboard texts singular name"
 msgid "Text"
 msgstr "Texte"
 
-#: includes/class-posts.php:90
+#: includes/class-posts.php:100
 msgctxt "moodboard links general name"
 msgid "Links"
 msgstr "Liens"
 
-#: includes/class-posts.php:91
+#: includes/class-posts.php:101
 msgctxt "moodboard links singular name"
 msgid "Link"
 msgstr "Lien"
 
-#: includes/class-posts.php:149
+#: includes/class-posts.php:159
 msgid "The player of the URL of the link, as core embeds it, empty for none."
 msgstr "Le lecteur de l’URL du lien, tel que le cœur l’intègre, vide sans."
 
-#: includes/class-posts.php:184
+#: includes/class-posts.php:194
 msgid "The image of the page of the link, with its sizes, null for none."
 msgstr "L’image de la page du lien, avec ses tailles, null sans."
+
+#: includes/class-posts.php:236
+msgid "The alternative text of the image of the link."
+msgstr "Le texte alternatif de l’image du lien."
+
+#: includes/class-posts.php:256
+msgid "A link without an image has no alternative text."
+msgstr "Un lien sans image n’a pas de texte alternatif."
 
 #: includes/class-roles.php:152
 msgctxt "User role"
@@ -427,7 +435,7 @@ msgstr "Ajouter dans « %s »"
 msgid "Add to the index"
 msgstr "Ajouter à l’index"
 
-#: app/js/bricks/moodboard-block-form.js:83
+#: app/js/bricks/moodboard-block-form.js:84
 msgid "The block could not be saved."
 msgstr "Le bloc n’a pas pu être enregistré."
 
