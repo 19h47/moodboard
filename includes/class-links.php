@@ -179,7 +179,7 @@ class Links {
 		}
 
 		return array(
-			'title'       => '' !== $title ? $title : self::to_text( $page['title'] ?? '' ),
+			'title'       => '' !== $title ? $title : self::to_title( self::to_text( $page['title'] ?? '' ) ),
 			'description' => $description,
 			'image'       => $image,
 			'by'          => $by,
@@ -301,6 +301,20 @@ class Links {
 		}
 
 		return $image_id;
+	}
+
+	/**
+	 * The title of a page without what Tumblr says of each of its posts: the account it is on, which who made it says,
+	 * and, for a post without a caption, when it was posted, its tags or the blog it is reblogged from, which leave no
+	 * title, the link then named after its URL.
+	 *
+	 * @param string $title Title of the page.
+	 * @return string
+	 */
+	private static function to_title( string $title ): string {
+		$title = trim( (string) preg_replace( '/(\s+–)?\s*@[\w-]+ on Tumblr$/u', '', $title ) );
+
+		return preg_match( '/^Image (posted on|tagged with|reblogged from) /', $title ) ? '' : $title;
 	}
 
 	/**
