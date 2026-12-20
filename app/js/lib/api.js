@@ -145,7 +145,7 @@ apiFetch.use( async ( options, next ) => {
 /**
  * A link, as the API gives it, the image of its page, and its player for its page.
  *
- * @typedef {ApiBlock & {content: Raw, moodboard_embed?: string, moodboard_image: ApiImage|null}} ApiLink
+ * @typedef {ApiBlock & {content: Raw, alt_text: string, moodboard_embed?: string, moodboard_image: ApiImage|null}} ApiLink
  */
 
 /**
@@ -333,7 +333,8 @@ function toText( item ) {
 }
 
 /**
- * A block of a link: its title and its description those of its page, unless written, its image the one of its page.
+ * A block of a link: its title and its description those of its page, unless written, its image the one of its page,
+ * whose alternative text the curator writes.
  *
  * @param {ApiLink} item The link, in the context of its edition.
  * @return {Block} The block.
@@ -354,7 +355,7 @@ function toLink( item ) {
 				: item.title.raw,
 		description: item.content.raw,
 		text: '',
-		alt: '',
+		alt: item.alt_text,
 		source: item.meta?.moodboard_source ?? '',
 		by: item.meta?.moodboard_by ?? '',
 		channels: item[ channelsBase ] ?? [],

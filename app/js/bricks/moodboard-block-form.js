@@ -43,10 +43,10 @@ class MoodboardBlockFormElement extends Brick {
 							.includes( shown.kind );
 					}
 				);
-				// The image of a link is the one of its page, its alternative text none of the curator's.
+				// The alternative text of an image, of a media or of a link.
 				this.querySelector( '[data-row="alt"]' ).toggleAttribute(
 					'hidden',
-					'media' !== shown.kind || ! shown.image
+					! shown.image
 				);
 			},
 			{ signal }
@@ -59,6 +59,9 @@ class MoodboardBlockFormElement extends Brick {
 
 				const shown = block();
 				const body = field( 'body' ).value;
+				const alt = shown.image
+					? { alt_text: field( 'alt' ).value }
+					: {};
 
 				showBusy( $form, true );
 
@@ -66,11 +69,9 @@ class MoodboardBlockFormElement extends Brick {
 					await store.updateBlock( shown, {
 						title: field( 'title' ).value,
 						...( 'media' === shown.kind
-							? {
-									description: body,
-									alt_text: field( 'alt' ).value,
-							  }
+							? { description: body }
 							: { content: body } ),
+						...alt,
 						meta: {
 							moodboard_by: field( 'by' ).value,
 							moodboard_source: field( 'source' ).value,

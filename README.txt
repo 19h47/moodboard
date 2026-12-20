@@ -18,7 +18,7 @@ Moodboard gathers images, files, texts and links in channels, in a clean grid, o
 
 = Features =
 
-* **Blocks** – An image or another file of the media library, a text, or a link, a page or a video of the web, with its title, its description, who made it, such as an artist or a photographer, and its source, the URL it comes from. Who made an image is the credit its file holds, who made a link the author its provider gives, until written otherwise. A video plays in its page.
+* **Blocks** – An image or another file of the media library, a text, or a link, a page or a video of the web, with its title, its description, who made it, such as an artist or a photographer, and its source, the URL it comes from; an image, that of a link too, has its alternative text, what it shows, which a search finds. Who made an image is the credit its file holds, who made a link the author its provider gives, until written otherwise. A video plays in its page.
 * **Notes** – Notes on a block, for oneself, the notes of WordPress, which only its curator reads.
 * **Presenting** – The blocks of a channel one at a time, over the whole screen, on black: by the arrows, a swipe, or on their own.
 * **Channels** – The collections of a moodboard. A block is in as many channels as one likes, or in none, in the index, and a channel under another, as deep as one likes. A channel added while connecting a block opens its form, to choose where it goes.

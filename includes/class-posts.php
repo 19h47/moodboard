@@ -11,7 +11,9 @@
 
 namespace Moodboard;
 
+use WP_Error;
 use WP_HTML_Tag_Processor;
+use WP_Post;
 
 /**
  * Registers the moodboard_text and moodboard_link post types, the blocks of text and of a link, as a media is a block of
@@ -48,6 +50,13 @@ class Posts {
 	public const array BLOCK_TYPES = array( 'attachment', self::TEXT, self::LINK );
 
 	/**
+	 * Meta of an image holding its alternative text, as core keeps it.
+	 *
+	 * @var string
+	 */
+	public const string ALT = '_wp_attachment_image_alt';
+
+	/**
 	 * Post types of the blocks that are posts, by their REST base.
 	 *
 	 * @var array<string,string>
@@ -67,6 +76,7 @@ class Posts {
 		add_action( 'rest_api_init', array( $this, 'take_notes_on_media' ) );
 		add_action( 'rest_api_init', array( $this, 'register_embed' ) );
 		add_action( 'rest_api_init', array( $this, 'register_image' ) );
+		add_action( 'rest_api_init', array( $this, 'register_alt_text' ) );
 		add_filter( 'wp_insert_post_data', array( $this, 'keep_private' ) );
 
 		foreach ( array_keys( self::REST_BASES ) as $post_type ) {
@@ -206,6 +216,49 @@ class Posts {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Give the links of the REST API the alternative text of their image, as the media of the REST API give theirs: kept
+	 * in the image, which core reads wherever it shows it, and written by the curator, as the page of a link says what
+	 * it is, not what its image shows.
+	 *
+	 * @return void
+	 */
+	public function register_alt_text(): void {
+		register_rest_field(
+			self::LINK,
+			'alt_text',
+			array(
+				'get_callback'    => fn( array $link ) => (string) get_post_meta( (int) get_post_thumbnail_id( (int) $link['id'] ), self::ALT, true ),
+				'update_callback' => array( $this, 'update_alt_text' ),
+				'schema'          => array(
+					'description' => __( 'The alternative text of the image of the link.', 'moodboard' ),
+					'type'        => 'string',
+					'context'     => array( 'view', 'edit' ),
+					'arg_options' => array( 'sanitize_callback' => 'sanitize_text_field' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Write the alternative text of the image of a link, which a link without an image has none of.
+	 *
+	 * @param string  $alt_text Alternative text.
+	 * @param WP_Post $link     Link.
+	 * @return true|WP_Error
+	 */
+	public function update_alt_text( string $alt_text, WP_Post $link ): bool|WP_Error {
+		$image_id = (int) get_post_thumbnail_id( $link );
+
+		if ( ! $image_id ) {
+			return '' === $alt_text ? true : new WP_Error( 'rest_link_without_image', __( 'A link without an image has no alternative text.', 'moodboard' ), array( 'status' => 400 ) );
+		}
+
+		update_post_meta( $image_id, self::ALT, $alt_text );
+
+		return true;
 	}
 
 	/**

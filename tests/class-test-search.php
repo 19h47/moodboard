@@ -95,6 +95,34 @@ class Test_Search extends TestCase {
 	}
 
 	/**
+	 * A search finds a link by the alternative text of its image, and takes its words for those it corrects to.
+	 *
+	 * @return void
+	 */
+	public function test_a_search_finds_a_link_by_the_alternative_text_of_its_image(): void {
+		$link  = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'title' => 'Image posted on Tumblr' ) )->get_data()['id'];
+		$image = self::factory()->attachment->create(
+			array(
+				'post_author' => get_current_user_id(),
+				'post_parent' => $link,
+			)
+		);
+
+		update_post_meta( $link, '_thumbnail_id', $image );
+		update_post_meta( $image, '_wp_attachment_image_alt', 'Veste en cuir noir aux manches immenses.' );
+
+		$found = fn( string $search ): array => array_column(
+			$this->request( 'GET', '/wp/v2/moodboard-links', array( 'search' => $search ) )->get_data(),
+			'id'
+		);
+
+		$this->assertSame( array( $link ), $found( 'veste' ) );
+		$this->assertSame( array( $link ), $found( 'tumblr manches' ) );
+		$this->assertSame( array(), $found( 'tumblr -veste' ) );
+		$this->assertSame( array( $link ), $found( 'mamches' ) );
+	}
+
+	/**
 	 * A word typed wrong, in no block, is taken for the closest word of the blocks, as written, which the response says.
 	 *
 	 * @return void
