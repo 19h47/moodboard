@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moodboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moodboard\n"
-"POT-Creation-Date: 2026-12-21T13:27:00+00:00\n"
+"POT-Creation-Date: 2026-12-21T13:47:25+00:00\n"
 "PO-Revision-Date: 2026-11-16T09:11:30+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -457,26 +457,31 @@ msgid "The block could not be saved."
 msgstr "Le bloc n’a pas pu être enregistré."
 
 #. translators: %s: name of a channel.
-#: app/js/bricks/moodboard-block.js:176
+#: app/js/bricks/moodboard-block.js:177
 msgid "Back to %s"
 msgstr "Retour à %s"
 
-#: app/js/bricks/moodboard-block.js:179
+#: app/js/bricks/moodboard-block.js:180
 msgid "Back to the index"
 msgstr "Retour à l’index"
 
 #. translators: 1: width of an image, 2: its height, in pixels.
-#: app/js/bricks/moodboard-block.js:197
+#: app/js/bricks/moodboard-block.js:198
 msgid "%1$d × %2$d"
 msgstr "%1$d × %2$d"
 
 #. translators: %s: name of a channel.
-#: app/js/bricks/moodboard-block.js:246
+#: app/js/bricks/moodboard-block.js:247
 #: app/js/bricks/moodboard-selection.js:113
 msgid "Remove from %s"
 msgstr "Retirer de %s"
 
-#: app/js/bricks/moodboard-block.js:350
+#. translators: %s: hex code of a color, such as #848589.
+#: app/js/bricks/moodboard-block.js:261
+msgid "Blocks of the color %s"
+msgstr "Blocs de la couleur %s"
+
+#: app/js/bricks/moodboard-block.js:361
 msgid "The block could not be removed from the channel."
 msgstr "Le bloc n’a pas pu être retiré du canal."
 
