@@ -347,7 +347,7 @@ $moodboard_tabs = array(
 			<li><a class="moodboard-block__channel" href=""><span data-field="name"></span> <span class="app-text-muted" data-field="count"></span></a></li>
 		</template>
 		<template id="moodboard-block-color">
-			<li class="moodboard-block__color"><span class="moodboard-block__swatch" data-part="swatch"></span> <span data-field="color"></span></li>
+			<li><a class="moodboard-block__color" href=""><span class="moodboard-block__swatch" data-part="swatch"></span> <span data-field="color"></span></a></li>
 		</template>
 		<template id="moodboard-connect-option">
 			<li><label class="moodboard-connect__option"><input type="checkbox"> <span data-field="name"></span></label></li>

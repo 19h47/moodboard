@@ -180,6 +180,38 @@ class Test_Similar extends TestCase {
 	}
 
 	/**
+	 * A color of a search, its hex code, finds the blocks whose image has it, a link by the image of its page, beside the
+	 * words of the search; a text has none.
+	 *
+	 * @return void
+	 */
+	public function test_a_search_finds_the_blocks_of_a_color(): void {
+		$red   = $this->add_image( '#d02020', '#d02020' );
+		$both  = $this->add_image( '#c81c1c', '#2040c0' );
+		$green = $this->add_image( '#20a040', '#20a040' );
+		$link  = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'title' => 'Une page rouge' ) )->get_data()['id'];
+
+		$this->add_text( 'Un texte #d02020.' );
+		set_post_thumbnail( $link, $green );
+		wp_update_post(
+			array(
+				'ID'         => $both,
+				'post_title' => 'Drapeau',
+			)
+		);
+
+		$found = fn( string $route, string $search, array $args = array() ): array => array_column( $this->request( 'GET', $route, array( 'search' => $search ) + $args )->get_data(), 'id' );
+		$block = array( 'moodboard_block' => 1 );
+
+		$this->assertEqualsCanonicalizing( array( $red, $both ), $found( '/wp/v2/media', '#D02020', $block ) );
+		$this->assertSame( array( $both ), $found( '/wp/v2/media', '#d02020 drapeau', $block ) );
+		$this->assertSame( array( $both ), $found( '/wp/v2/media', '#d02020 #2040c0', $block ) );
+		$this->assertSame( array( $link ), $found( '/wp/v2/moodboard-links', '#20a040' ) );
+		$this->assertSame( array(), $found( '/wp/v2/moodboard-links', '#d02020' ) );
+		$this->assertSame( array(), $found( '/wp/v2/moodboard-texts', '#d02020' ) );
+	}
+
+	/**
 	 * An image is like those of the same colors, though they say nothing.
 	 *
 	 * @return void

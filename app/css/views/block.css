@@ -124,7 +124,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	/* The colors of its image, the most of it first, each a dot of it then its code, as many a line as it holds */
+	/* The colors of its image, the most of it first, each a dot of it then its code, a link to the blocks of that color */
 	.moodboard-block__colors {
 		list-style: none;
 		display: flex;
@@ -138,6 +138,11 @@
 		align-items: center;
 		gap: var(--app-space-xs);
 		font-variant-numeric: tabular-nums;
+		text-decoration: none;
+	}
+
+	.moodboard-block__color:is(:hover, :focus-visible) > [data-field="color"] {
+		text-decoration: underline;
 	}
 
 	/* A dot of the size of its text, a line around it, which a color of the background would leave unseen without */
