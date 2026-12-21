@@ -103,7 +103,7 @@ class Colors {
 	 * @param int $block_id Post ID of the block.
 	 * @return list<array{color:string,share:float}>
 	 */
-	private static function of_block( int $block_id ): array {
+	public static function of_block( int $block_id ): array {
 		$image_id = 'attachment' === get_post_type( $block_id ) ? $block_id : (int) get_post_thumbnail_id( $block_id );
 
 		return $image_id ? self::of( $image_id ) : array();
@@ -151,6 +151,26 @@ class Colors {
 		update_post_meta( $image_id, self::META, $colors );
 
 		return $colors;
+	}
+
+	/**
+	 * Whether an image has a color: colors close to it covering at least a detail of the image, each by its share, as
+	 * close as it is, a distance of half that of a same color or more none: a search finds the shade asked for, not the
+	 * shades around it, which most images have.
+	 *
+	 * @param string                                $color  Hex code of the color.
+	 * @param list<array{color:string,share:float}> $colors The colors of the image.
+	 * @return bool
+	 */
+	public static function has( string $color, array $colors ): bool {
+		$lab   = self::to_lab( $color );
+		$share = 0.0;
+
+		foreach ( $colors as $other ) {
+			$share += $other['share'] * max( 0.0, 1 - self::distance( $lab, self::to_lab( $other['color'] ) ) / ( self::SAME / 2 ) );
+		}
+
+		return $share >= self::SMALLEST;
 	}
 
 	/**

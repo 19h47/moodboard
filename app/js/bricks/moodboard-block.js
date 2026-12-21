@@ -18,8 +18,9 @@ import { formatDate, formatKind, hostOf, nameOf } from 'moodboard-app/render';
 /**
  * The page of a block: a media, its image, its video or a link to its file; a text; or a link, its player, else the image
  * of its page, else a link to it. Beside it, as Are.na has it: its title, its description, its date, its dimensions, the
- * colors of its image, who made it and its source, what changes it, and the channels it is in and its notes, a tab each. ← and → open its
- * neighbours in the channel it was opened from, Escape goes back to it.
+ * colors of its image, each a link to the blocks of that color, who made it and its source, what changes it, and the
+ * channels it is in and its notes, a tab each. ← and → open its neighbours in the channel it was opened from, Escape
+ * goes back to it.
  */
 class MoodboardBlockElement extends Brick {
 	/** @type {Block|null} */
@@ -251,11 +252,21 @@ class MoodboardBlockElement extends Brick {
 		$colors.replaceChildren(
 			...colors.map( ( { color } ) => {
 				const $item = clone( 'moodboard-block-color' );
+				/** @type {HTMLAnchorElement} */
+				const $link = $item.querySelector( 'a' );
 				/** @type {HTMLElement} */
 				const $swatch = $item.querySelector( '[data-part="swatch"]' );
+				const label = sprintf(
+					/* translators: %s: hex code of a color, such as #848589. */
+					__( 'Blocks of the color %s', 'moodboard' ),
+					color
+				);
 
+				$link.href = urlOf( { tab: 'blocks', query: color } );
+				$link.ariaLabel = label;
+				$link.title = label;
 				$swatch.style.backgroundColor = color;
-				fill( $item, { color } );
+				fill( $link, { color } );
 
 				return $item;
 			} )

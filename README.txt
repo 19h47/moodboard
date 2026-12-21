@@ -5,7 +5,7 @@ Donate link: https://www.19h47.fr
 Tags: moodboard, media, collections, images, curation
 Requires at least: 7.1
 Tested up to: 7.1
-Stable tag: 0.10.0
+Stable tag: 0.11.0
 Requires PHP: 8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -25,8 +25,8 @@ Moodboard gathers images, files, texts and links in channels, in a clean grid, o
 * **Order** – The blocks of a channel in the order one gives them: its cards dragged to their place, or moved with the keys, a handle picking one up, the arrow keys moving it, Space putting it down; or the blocks selected put first or last. A block added since comes first. A block in several channels has a place in each; the index keeps the latest first.
 * **The app** – Under **Media > Moodboard**, full screen, the images first: the index, every channel and every block, a page for each channel, its sub-channels and its blocks, and a page for each block: its image as large as the screen, beside it what it is, what changes it, its channels and its notes, its neighbours a key or a swipe away. An image shows its title once written, never the name of its file. A channel shows its latest images. The cards come in four sizes, the largest two a row, kept on the device. It installs on the home screen of a phone.
 * **Adding** – Files dropped anywhere on the page or pasted, such as a screenshot, or a link dragged from another page, into the channel shown or the index, each showing at once as it uploads; with +, files picked, a text written, or a URL: an image WordPress downloads, or a link, its title and its image those of its page.
-* **Similar** – On the page of a block, the blocks like it: those that say the same, by their words and their synonyms, the rarest the most, those of its channels, the smallest the most, those of who made it, and those of the same colors. Its page shows the colors of its image, the most of it first, a dot and a hex code each.
-* **Searching** – The index or a channel, by the words of their blocks and the names of their channels, or their synonyms, in French or in English, a word typed wrong taken for the closest one; / unfolds the search.
+* **Similar** – On the page of a block, the blocks like it: those that say the same, by their words and their synonyms, the rarest the most, those of its channels, the smallest the most, those of who made it, and those of the same colors. Its page shows the colors of its image, the most of it first, a dot and a hex code each, a link to the blocks of that color.
+* **Searching** – The index or a channel, by the words of their blocks and the names of their channels, or their synonyms, in French or in English, a word typed wrong taken for the closest one, and by the colors of their images, a hex code such as #848589, which a color of the page of a block searches; / unfolds the search.
 * **Sharing** – From the share sheet of a phone: on Android, or in Chrome, once the app is installed, and on an iPhone with a shortcut. Shared from an iPhone, an image, a link or a text is added at once, without opening the app; shared from Android or Chrome, it opens the + of the app, written in it, to add with a tap.
 * **Selecting** – Several blocks at once, to connect them to channels, put them first or last in the channel shown, take them out of it, or delete them: Shift ticks the blocks between two, Control or Command and A every one.
 * **Deleting** – A block deleted, or the blocks selected, leave at once: Undo, or Control or Command and Z, brings them back a moment before they are deleted.
@@ -70,6 +70,10 @@ The application password stays in the shortcut once added, never in its file: re
 Its sub-channels go to its parent, as do the blocks in no other channel. Without a parent, they stay in the index, as every block.
 
 == Changelog ==
+
+= 0.11.0 =
+
+* A color of the page of a block links to the blocks of that color: a search finds the blocks whose image has a color, by its hex code, such as #848589, a link by the image of its page, beside the words searched, in the index or in a channel.
 
 = 0.10.0 =
 

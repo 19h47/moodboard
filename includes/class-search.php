@@ -19,7 +19,8 @@ use WP_REST_Request;
 
 /**
  * Finds the blocks of the REST API by each word of a search: in their title, their text or their description, who made
- * them, or the alternative text of an image, a link by the one of its image. A word typed wrong, found in no block of the curator, is taken for the
+ * them, or the alternative text of an image, a link by the one of its image; and by each color of a search, its hex
+ * code, such as #848589, in their image. A word typed wrong, found in no block of the curator, is taken for the
  * closest word of their blocks, which the header X-Moodboard-Search says: the words of the blocks of another curator
  * are never one.
  *
@@ -57,6 +58,13 @@ class Search {
 	 * @var string
 	 */
 	private const string IMAGE = '_thumbnail_id';
+
+	/**
+	 * A color of a search: its hex code, a word of its own.
+	 *
+	 * @var string
+	 */
+	private const string COLOR = '/(?<!\S)#[0-9a-f]{6}(?!\S)/i';
 
 	/**
 	 * Fewest letters of a word a search corrects: a shorter one is too close to too many.
@@ -143,17 +151,77 @@ class Search {
 		}
 
 		// The media of the library that are no blocks, as the inserter of the editor searches them, keep their search.
-		$rest_base          = (string) get_taxonomy( Channels::TAXONOMY )->rest_base;
-		$of_blocks          = 'attachment' !== $args['post_type'] || ! empty( $request[ Meta::BLOCK ] ) || ! empty( $request[ $rest_base ] );
-		$corrected          = $of_blocks ? $this->correct( $search ) : $search;
-		$args['s']          = $corrected;
-		$args[ self::META ] = true;
+		$rest_base = (string) get_taxonomy( Channels::TAXONOMY )->rest_base;
+		$of_blocks = 'attachment' !== $args['post_type'] || ! empty( $request[ Meta::BLOCK ] ) || ! empty( $request[ $rest_base ] );
+		$corrected = $of_blocks ? $this->correct( $search ) : $search;
 
 		if ( $corrected !== $search ) {
 			$this->corrected = $corrected;
 		}
 
+		preg_match_all( self::COLOR, $corrected, $colors );
+
+		// The colors find the blocks of their image; the words left are searched.
+		if ( $of_blocks && array() !== $colors[0] ) {
+			$found            = $this->of_colors( $colors[0], (string) $args['post_type'] );
+			$found            = empty( $args['post__in'] ) ? $found : array_intersect( (array) $args['post__in'], $found );
+			$args['post__in'] = array() === $found ? array( 0 ) : array_values( $found );
+			$corrected        = trim( (string) preg_replace( self::COLOR, '', $corrected ) );
+		}
+
+		$args['s']          = $corrected;
+		$args[ self::META ] = true;
+
 		return $args;
+	}
+
+	/**
+	 * The blocks of the current curator of a post type whose image has each of the colors: a media, its own, a link, the
+	 * image of its page; a text has none.
+	 *
+	 * @param string[] $colors    Hex codes of the colors.
+	 * @param string   $post_type Post type.
+	 * @return int[] Their post IDs.
+	 */
+	private function of_colors( array $colors, string $post_type ): array {
+		if ( Posts::TEXT === $post_type ) {
+			return array();
+		}
+
+		$ids = get_posts(
+			array(
+				'post_type'      => $post_type,
+				'post_status'    => 'any',
+				'author'         => get_current_user_id(),
+				'fields'         => 'ids',
+				'posts_per_page' => -1,
+				'no_found_rows'  => true,
+			)
+		);
+
+		update_meta_cache( 'post', $ids );
+
+		// The colors of the images of the links, in one query.
+		if ( Posts::LINK === $post_type ) {
+			update_meta_cache( 'post', array_filter( array_map( 'get_post_thumbnail_id', $ids ) ) );
+		}
+
+		return array_values(
+			array_filter(
+				$ids,
+				static function ( int $id ) use ( $colors ): bool {
+					$of_block = Colors::of_block( $id );
+
+					foreach ( $colors as $color ) {
+						if ( ! Colors::has( $color, $of_block ) ) {
+							return false;
+						}
+					}
+
+					return true;
+				}
+			)
+		);
 	}
 
 	/**
