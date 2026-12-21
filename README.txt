@@ -5,7 +5,7 @@ Donate link: https://www.19h47.fr
 Tags: moodboard, media, collections, images, curation
 Requires at least: 7.1
 Tested up to: 7.1
-Stable tag: 0.9.0
+Stable tag: 0.10.0
 Requires PHP: 8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -70,6 +70,10 @@ The application password stays in the shortcut once added, never in its file: re
 Its sub-channels go to its parent, as do the blocks in no other channel. Without a parent, they stay in the index, as every block.
 
 == Changelog ==
+
+= 0.10.0 =
+
+* The page of a block shows the colors of its image, a link those of the image of its page, the most of it first, a dot and a hex code each, beside its dimensions: the REST API gives them to the media and the links, `moodboard_colors`.
 
 = 0.9.0 =
 
