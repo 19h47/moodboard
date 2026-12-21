@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T17:50:31+00:00\n"
+"POT-Creation-Date: 2026-12-21T13:27:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moodboard\n"
@@ -17,10 +17,10 @@ msgstr ""
 #. Plugin Name of the plugin
 #: moodboard.php:11
 #: app/class-login.php:207
-#: app/class-page.php:156
 #: app/class-page.php:157
-#: app/class-page.php:290
+#: app/class-page.php:158
 #: app/class-page.php:291
+#: app/class-page.php:292
 #: app/partials/moodboard-app.php:38
 #: app/partials/moodboard-app.php:56
 msgid "Moodboard"
@@ -87,7 +87,7 @@ msgid "What the image shows, for those who do not see it."
 msgstr ""
 
 #: app/components/block-form.php:29
-#: app/partials/moodboard-app.php:152
+#: app/partials/moodboard-app.php:156
 msgid "By"
 msgstr ""
 
@@ -96,7 +96,7 @@ msgid "Who made it: an artist, a photographer, an account."
 msgstr ""
 
 #: app/components/block-form.php:34
-#: app/partials/moodboard-app.php:156
+#: app/partials/moodboard-app.php:160
 msgid "Source"
 msgstr ""
 
@@ -131,18 +131,18 @@ msgstr ""
 
 #: app/components/connect.php:24
 #: app/partials/moodboard-app.php:26
-#: app/partials/moodboard-app.php:171
+#: app/partials/moodboard-app.php:175
 msgid "Channels"
 msgstr ""
 
 #: app/components/dialog-close.php:14
-#: app/partials/moodboard-app.php:254
+#: app/partials/moodboard-app.php:258
 msgid "Close"
 msgstr ""
 
 #: app/components/note.php:13
-#: app/partials/moodboard-app.php:167
-#: app/partials/moodboard-app.php:209
+#: app/partials/moodboard-app.php:171
+#: app/partials/moodboard-app.php:213
 msgid "Delete"
 msgstr ""
 
@@ -224,7 +224,7 @@ msgid "Channels it is under"
 msgstr ""
 
 #: app/partials/moodboard-app.php:111
-#: app/partials/moodboard-app.php:165
+#: app/partials/moodboard-app.php:169
 msgid "Edit"
 msgstr ""
 
@@ -237,12 +237,12 @@ msgid "Blocks of the channel"
 msgstr ""
 
 #: app/partials/moodboard-app.php:127
-#: app/partials/moodboard-app.php:246
+#: app/partials/moodboard-app.php:250
 msgid "Previous"
 msgstr ""
 
 #: app/partials/moodboard-app.php:128
-#: app/partials/moodboard-app.php:253
+#: app/partials/moodboard-app.php:257
 msgid "Next"
 msgstr ""
 
@@ -262,79 +262,83 @@ msgstr ""
 msgid "Dimensions"
 msgstr ""
 
-#: app/partials/moodboard-app.php:161
-#: app/partials/moodboard-app.php:205
-#: app/partials/moodboard-app.php:317
+#: app/partials/moodboard-app.php:152
+msgid "Colors"
+msgstr ""
+
+#: app/partials/moodboard-app.php:165
+#: app/partials/moodboard-app.php:209
+#: app/partials/moodboard-app.php:321
 msgid "Connect"
 msgstr ""
 
-#: app/partials/moodboard-app.php:162
+#: app/partials/moodboard-app.php:166
 msgid "Actions"
 msgstr ""
 
-#: app/partials/moodboard-app.php:170
+#: app/partials/moodboard-app.php:174
 msgid "About the block"
 msgstr ""
 
-#: app/partials/moodboard-app.php:172
+#: app/partials/moodboard-app.php:176
 msgid "Notes"
 msgstr ""
 
-#: app/partials/moodboard-app.php:173
+#: app/partials/moodboard-app.php:177
 msgctxt "blocks"
 msgid "Similar"
 msgstr ""
 
-#: app/partials/moodboard-app.php:177
+#: app/partials/moodboard-app.php:181
 msgid "In the index only."
 msgstr ""
 
-#: app/partials/moodboard-app.php:198
+#: app/partials/moodboard-app.php:202
 msgid "Add blocks"
 msgstr ""
 
-#: app/partials/moodboard-app.php:199
-#: app/partials/moodboard-app.php:262
+#: app/partials/moodboard-app.php:203
+#: app/partials/moodboard-app.php:266
 msgid "New channel"
 msgstr ""
 
-#: app/partials/moodboard-app.php:206
+#: app/partials/moodboard-app.php:210
 msgid "Move first"
 msgstr ""
 
-#: app/partials/moodboard-app.php:207
+#: app/partials/moodboard-app.php:211
 msgid "Move last"
 msgstr ""
 
-#: app/partials/moodboard-app.php:210
+#: app/partials/moodboard-app.php:214
 msgid "Done"
 msgstr ""
 
-#: app/partials/moodboard-app.php:221
+#: app/partials/moodboard-app.php:225
 msgid "Undo"
 msgstr ""
 
-#: app/partials/moodboard-app.php:233
+#: app/partials/moodboard-app.php:237
 msgid "Presentation"
 msgstr ""
 
-#: app/partials/moodboard-app.php:247
+#: app/partials/moodboard-app.php:251
 msgid "Play on their own"
 msgstr ""
 
-#: app/partials/moodboard-app.php:278
+#: app/partials/moodboard-app.php:282
 msgid "Edit the channel"
 msgstr ""
 
-#: app/partials/moodboard-app.php:294
+#: app/partials/moodboard-app.php:298
 msgid "Edit the block"
 msgstr ""
 
-#: app/partials/moodboard-app.php:302
+#: app/partials/moodboard-app.php:306
 msgid "Connect to channels"
 msgstr ""
 
-#: app/partials/moodboard-app.php:310
+#: app/partials/moodboard-app.php:314
 msgid "Connect the blocks selected"
 msgstr ""
 
@@ -366,6 +370,10 @@ msgstr ""
 
 #: includes/class-channels.php:333
 msgid "A channel goes under one of your channels only."
+msgstr ""
+
+#: includes/class-colors.php:84
+msgid "The colors of the image, the most of it first, each with its share of the image."
 msgstr ""
 
 #: includes/class-media-controller.php:51
@@ -449,29 +457,29 @@ msgid "The block could not be saved."
 msgstr ""
 
 #. translators: %s: name of a channel.
-#: app/js/bricks/moodboard-block.js:173
+#: app/js/bricks/moodboard-block.js:176
 #, js-format
 msgid "Back to %s"
 msgstr ""
 
-#: app/js/bricks/moodboard-block.js:176
+#: app/js/bricks/moodboard-block.js:179
 msgid "Back to the index"
 msgstr ""
 
 #. translators: 1: width of an image, 2: its height, in pixels.
-#: app/js/bricks/moodboard-block.js:194
+#: app/js/bricks/moodboard-block.js:197
 #, js-format
 msgid "%1$d × %2$d"
 msgstr ""
 
 #. translators: %s: name of a channel.
-#: app/js/bricks/moodboard-block.js:243
+#: app/js/bricks/moodboard-block.js:246
 #: app/js/bricks/moodboard-selection.js:113
 #, js-format
 msgid "Remove from %s"
 msgstr ""
 
-#: app/js/bricks/moodboard-block.js:331
+#: app/js/bricks/moodboard-block.js:350
 msgid "The block could not be removed from the channel."
 msgstr ""
 
@@ -630,80 +638,80 @@ msgstr ""
 msgid "Add the channel “%s”"
 msgstr ""
 
-#: app/js/lib/store.js:454
+#: app/js/lib/store.js:455
 msgid "The channels could not load."
 msgstr ""
 
 #. translators: %s: the search, a word typed wrong taken for the closest word of the blocks.
-#: app/js/lib/store.js:542
+#: app/js/lib/store.js:543
 #, js-format
 msgid "Results for “%s”."
 msgstr ""
 
-#: app/js/lib/store.js:553
+#: app/js/lib/store.js:554
 msgid "The blocks could not load."
 msgstr ""
 
-#: app/js/lib/store.js:599
+#: app/js/lib/store.js:600
 msgid "The block could not load."
 msgstr ""
 
 #. translators: %d: number of blocks being added.
-#: app/js/lib/store.js:789
+#: app/js/lib/store.js:790
 #, js-format
 msgid "Adding %d block…"
 msgid_plural "Adding %d blocks…"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/js/lib/store.js:811
+#: app/js/lib/store.js:812
 msgid "A block could not be added."
 msgstr ""
 
 #. translators: %d: number of blocks added.
-#: app/js/lib/store.js:832
+#: app/js/lib/store.js:833
 #, js-format
 msgid "%d block added."
 msgid_plural "%d blocks added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/js/lib/store.js:952
+#: app/js/lib/store.js:953
 msgid "Block deleted."
 msgstr ""
 
-#: app/js/lib/store.js:953
+#: app/js/lib/store.js:954
 msgid "Blocks deleted."
 msgstr ""
 
-#: app/js/lib/store.js:989
+#: app/js/lib/store.js:990
 msgid "Deletion undone."
 msgstr ""
 
-#: app/js/lib/store.js:1029
+#: app/js/lib/store.js:1030
 msgid "The block could not be deleted."
 msgstr ""
 
-#: app/js/lib/store.js:1180
+#: app/js/lib/store.js:1181
 msgid "The order could not be kept."
 msgstr ""
 
-#: app/js/lib/store.js:1258
+#: app/js/lib/store.js:1259
 msgid "Blocks connected."
 msgstr ""
 
-#: app/js/lib/store.js:1270
+#: app/js/lib/store.js:1271
 msgid "Blocks removed from the channel."
 msgstr ""
 
-#: app/js/lib/store.js:1292
+#: app/js/lib/store.js:1293
 msgid "Blocks moved."
 msgstr ""
 
-#: app/js/lib/store.js:1315
+#: app/js/lib/store.js:1316
 msgid "The notes could not load."
 msgstr ""
 
-#: app/js/lib/store.js:1367
+#: app/js/lib/store.js:1368
 msgid "The similar blocks could not load."
 msgstr ""
