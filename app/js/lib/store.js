@@ -91,6 +91,7 @@ function uploadOf( file, channelId ) {
 		image: IMAGE_TYPE.test( file.type )
 			? { url, srcset: '', width: 0, height: 0 }
 			: null,
+		colors: [],
 		embed: '',
 	};
 }

@@ -65,6 +65,14 @@ apiFetch.use( async ( options, next ) => {
  */
 
 /**
+ * A color of an image.
+ *
+ * @typedef {Object} Color
+ * @property {string} color Its hex code.
+ * @property {number} share Its share of the image, from 0 to 1.
+ */
+
+/**
  * A block: a media, an image or another file, a text, or a link.
  *
  * @typedef {Object} Block
@@ -83,6 +91,7 @@ apiFetch.use( async ( options, next ) => {
  * @property {string}                url         The file of a media.
  * @property {string}                mime        The type of the file of a media.
  * @property {Image|null}            image       The image of a media that is one, or the one of the page of a link.
+ * @property {Color[]}               colors      The colors of its image, the most of it first, none without one.
  * @property {string|null}           embed       The player of a link, as core embeds its URL, empty for none; null until its page loads it.
  */
 
@@ -127,7 +136,7 @@ apiFetch.use( async ( options, next ) => {
 /**
  * A media, as the API gives it.
  *
- * @typedef {ApiBlock & {description: Raw, alt_text: string, media_type: string, mime_type: string, source_url: string, media_details: {width?: number, height?: number, sizes?: Object<string, {source_url: string, width: number, height: number}>}}} ApiMedia
+ * @typedef {ApiBlock & {description: Raw, alt_text: string, media_type: string, mime_type: string, source_url: string, media_details: {width?: number, height?: number, sizes?: Object<string, {source_url: string, width: number, height: number}>}, moodboard_colors?: Color[]}} ApiMedia
  */
 
 /**
@@ -143,9 +152,9 @@ apiFetch.use( async ( options, next ) => {
  */
 
 /**
- * A link, as the API gives it, the image of its page, and its player for its page.
+ * A link, as the API gives it, the image of its page and its colors, and its player for its page.
  *
- * @typedef {ApiBlock & {content: Raw, alt_text: string, moodboard_embed?: string, moodboard_image: ApiImage|null}} ApiLink
+ * @typedef {ApiBlock & {content: Raw, alt_text: string, moodboard_embed?: string, moodboard_image: ApiImage|null, moodboard_colors?: Color[]}} ApiLink
  */
 
 /**
@@ -301,6 +310,7 @@ function toMedia( item ) {
 		url: item.source_url,
 		mime: item.mime_type,
 		image: toImage( item ),
+		colors: item.moodboard_colors ?? [],
 		embed: '',
 	};
 }
@@ -328,6 +338,7 @@ function toText( item ) {
 		url: '',
 		mime: '',
 		image: null,
+		colors: [],
 		embed: '',
 	};
 }
@@ -362,6 +373,7 @@ function toLink( item ) {
 		url: item.meta?.moodboard_source ?? '',
 		mime: '',
 		image: image ? toImage( image ) : null,
+		colors: item.moodboard_colors ?? [],
 		embed: item.moodboard_embed ?? null,
 	};
 }

@@ -55,11 +55,11 @@ class Page {
 
 	/**
 	 * Fields of a media the app reads, in the context of its edition, which gives its title and description as they are
-	 * written.
+	 * written, with the colors of its image, `moodboard_colors`.
 	 *
 	 * @var string
 	 */
-	public const string MEDIA_FIELDS = 'id,date,title,description,alt_text,media_type,mime_type,source_url,media_details,moodboard-channels,meta';
+	public const string MEDIA_FIELDS = 'id,date,title,description,alt_text,media_type,mime_type,source_url,media_details,moodboard-channels,meta,moodboard_colors';
 
 	/**
 	 * Fields of a text the app reads, in the context of its edition.
@@ -69,12 +69,13 @@ class Page {
 	public const string TEXT_FIELDS = 'id,date,title,content,moodboard-channels,meta';
 
 	/**
-	 * Fields of a link the app reads, in the context of its edition, with the image of its page, `moodboard_image`. Its
-	 * page reads its player besides, `moodboard_embed`, which a list leaves out, as core may ask the provider of each URL.
+	 * Fields of a link the app reads, in the context of its edition, with the image of its page, `moodboard_image`, and its
+	 * colors, `moodboard_colors`. Its page reads its player besides, `moodboard_embed`, which a list leaves out, as core
+	 * may ask the provider of each URL.
 	 *
 	 * @var string
 	 */
-	public const string LINK_FIELDS = 'id,date,title,content,moodboard-channels,meta,moodboard_image,alt_text';
+	public const string LINK_FIELDS = 'id,date,title,content,moodboard-channels,meta,moodboard_image,alt_text,moodboard_colors';
 
 	/**
 	 * Most items a page of the REST API gives: the app asks for them all, page after page.
