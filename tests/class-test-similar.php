@@ -161,6 +161,25 @@ class Test_Similar extends TestCase {
 	}
 
 	/**
+	 * The REST API gives a media its colors, a link those of its image, and a link without an image none.
+	 *
+	 * @return void
+	 */
+	public function test_the_api_gives_the_colors_of_an_image(): void {
+		$image = $this->add_image( '#d02020', '#2040c0' );
+		$link  = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'title' => 'Une page' ) )->get_data()['id'];
+		$bare  = $this->request( 'POST', '/wp/v2/moodboard-links', array( 'title' => 'Une autre' ) )->get_data()['id'];
+
+		set_post_thumbnail( $link, $image );
+
+		$colors_of = fn( string $route ): array => $this->request( 'GET', $route, array( 'context' => 'edit' ) )->get_data()['moodboard_colors'];
+
+		$this->assertSame( Colors::of( $image ), $colors_of( "/wp/v2/media/$image" ) );
+		$this->assertSame( Colors::of( $image ), $colors_of( "/wp/v2/moodboard-links/$link" ) );
+		$this->assertSame( array(), $colors_of( "/wp/v2/moodboard-links/$bare" ) );
+	}
+
+	/**
 	 * An image is like those of the same colors, though they say nothing.
 	 *
 	 * @return void

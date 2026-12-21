@@ -148,6 +148,10 @@ $moodboard_tabs = array(
 									<dt class="app-text-muted"><?php esc_html_e( 'Dimensions', 'moodboard' ); ?></dt>
 									<dd data-field="dimensions"></dd>
 								</div>
+								<div data-row="colors">
+									<dt class="app-text-muted"><?php esc_html_e( 'Colors', 'moodboard' ); ?></dt>
+									<dd><ul class="moodboard-block__colors" data-list="colors"></ul></dd>
+								</div>
 								<div data-row="by">
 									<dt class="app-text-muted"><?php esc_html_e( 'By', 'moodboard' ); ?></dt>
 									<dd data-field="by"></dd>
@@ -341,6 +345,9 @@ $moodboard_tabs = array(
 		</template>
 		<template id="moodboard-block-channel">
 			<li><a class="moodboard-block__channel" href=""><span data-field="name"></span> <span class="app-text-muted" data-field="count"></span></a></li>
+		</template>
+		<template id="moodboard-block-color">
+			<li class="moodboard-block__color"><span class="moodboard-block__swatch" data-part="swatch"></span> <span data-field="color"></span></li>
 		</template>
 		<template id="moodboard-connect-option">
 			<li><label class="moodboard-connect__option"><input type="checkbox"> <span data-field="name"></span></label></li>

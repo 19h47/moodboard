@@ -17,8 +17,8 @@ import { formatDate, formatKind, hostOf, nameOf } from 'moodboard-app/render';
 
 /**
  * The page of a block: a media, its image, its video or a link to its file; a text; or a link, its player, else the image
- * of its page, else a link to it. Beside it, as Are.na has it: its title, its description, its date, its dimensions, who
- * made it and its source, what changes it, and the channels it is in and its notes, a tab each. ← and → open its
+ * of its page, else a link to it. Beside it, as Are.na has it: its title, its description, its date, its dimensions, the
+ * colors of its image, who made it and its source, what changes it, and the channels it is in and its notes, a tab each. ← and → open its
  * neighbours in the channel it was opened from, Escape goes back to it.
  */
 class MoodboardBlockElement extends Brick {
@@ -164,6 +164,9 @@ class MoodboardBlockElement extends Brick {
 		const $channel = this.querySelector( '[data-part="channel"]' );
 		/** @type {HTMLElement} */
 		const $channels = this.querySelector( '[data-list="channels"]' );
+		/** @type {HTMLElement} */
+		const $colors = this.querySelector( '[data-list="colors"]' );
+		const colors = block?.colors ?? [];
 		const inChannels = channels.items.filter( ( channel ) =>
 			block?.channels.includes( channel.id )
 		);
@@ -244,6 +247,22 @@ class MoodboardBlockElement extends Brick {
 					fromChannel.name
 			  )
 			: '';
+
+		$colors.replaceChildren(
+			...colors.map( ( { color } ) => {
+				const $item = clone( 'moodboard-block-color' );
+				/** @type {HTMLElement} */
+				const $swatch = $item.querySelector( '[data-part="swatch"]' );
+
+				$swatch.style.backgroundColor = color;
+				fill( $item, { color } );
+
+				return $item;
+			} )
+		);
+		/** @type {HTMLElement} */ (
+			this.querySelector( '[data-row="colors"]' )
+		).hidden = ! colors.length;
 
 		$channels.replaceChildren(
 			...inChannels.map( ( channel ) => {

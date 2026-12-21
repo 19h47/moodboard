@@ -65,6 +65,48 @@ class Colors {
 	 */
 	public function hooks(): void {
 		add_filter( 'wp_generate_attachment_metadata', array( $this, 'read' ), 10, 2 );
+		add_action( 'rest_api_init', array( $this, 'register_field' ) );
+	}
+
+	/**
+	 * Give the media and the links of the REST API the colors of their image, a link those of the image of its page:
+	 * none for a file that is no image, or a link without one.
+	 *
+	 * @return void
+	 */
+	public function register_field(): void {
+		register_rest_field(
+			array( 'attachment', Posts::LINK ),
+			'moodboard_colors',
+			array(
+				'get_callback' => fn( array $block ) => self::of_block( (int) $block['id'] ),
+				'schema'       => array(
+					'description' => __( 'The colors of the image, the most of it first, each with its share of the image.', 'moodboard' ),
+					'type'        => 'array',
+					'context'     => array( 'view', 'edit' ),
+					'readonly'    => true,
+					'items'       => array(
+						'type'       => 'object',
+						'properties' => array(
+							'color' => array( 'type' => 'string' ),
+							'share' => array( 'type' => 'number' ),
+						),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * The colors of a block: of a media, its own; of a link, those of its image.
+	 *
+	 * @param int $block_id Post ID of the block.
+	 * @return list<array{color:string,share:float}>
+	 */
+	private static function of_block( int $block_id ): array {
+		$image_id = 'attachment' === get_post_type( $block_id ) ? $block_id : (int) get_post_thumbnail_id( $block_id );
+
+		return $image_id ? self::of( $image_id ) : array();
 	}
 
 	/**
